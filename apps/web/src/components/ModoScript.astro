@@ -1,0 +1,49 @@
+---
+/**
+ * Modo claro / noturno. Fica no <head> (inline) para aplicar antes de a página
+ * aparecer, sem "piscar". Sem escolha salva, segue o aparelho. Ao escolher o
+ * mesmo modo do aparelho, a escolha é apagada e o site volta a segui-lo.
+ */
+---
+<script is:inline>
+  (() => {
+    const CHAVE = 'modo';
+    const raiz = document.documentElement;
+    const aparelho = matchMedia('(prefers-color-scheme: dark)');
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const corClara = meta.content;
+    const ler = () => {
+      try {
+        const v = localStorage.getItem(CHAVE);
+        return v === 'claro' || v === 'escuro' ? v : null;
+      } catch { return null; }
+    };
+    let escolha = ler();
+    const aplicar = () => {
+      const modo = escolha ?? (aparelho.matches ? 'escuro' : 'claro');
+      raiz.dataset.modo = modo;
+      meta.content = modo === 'escuro' ? meta.dataset.escuro : corClara;
+      const rotulo = modo === 'escuro' ? 'Ativar modo claro' : 'Ativar modo noturno';
+      document.querySelectorAll('[data-alternar-modo]').forEach((b) => {
+        b.hidden = false;
+        b.setAttribute('aria-label', rotulo);
+        b.title = rotulo;
+      });
+    };
+    aplicar();
+    document.addEventListener('DOMContentLoaded', aplicar);
+    aparelho.addEventListener('change', aplicar);
+    addEventListener('pageshow', () => { escolha = ler() ?? escolha; aplicar(); });
+    addEventListener('storage', (e) => { if (e.key === CHAVE || e.key === null) { escolha = ler(); aplicar(); } });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest?.('[data-alternar-modo]')) return;
+      const novo = raiz.dataset.modo === 'escuro' ? 'claro' : 'escuro';
+      escolha = novo === (aparelho.matches ? 'escuro' : 'claro') ? null : novo;
+      try {
+        if (escolha) localStorage.setItem(CHAVE, escolha);
+        else localStorage.removeItem(CHAVE);
+      } catch { /* sem armazenamento: vale só nesta página */ }
+      aplicar();
+    });
+  })();
+</script>

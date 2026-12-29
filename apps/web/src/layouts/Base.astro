@@ -11,6 +11,7 @@ import '@fontsource/bricolage-grotesque/latin-800.css';
 import '../styles/global.css';
 import Cabecalho from '../components/Cabecalho.astro';
 import Rodape from '../components/Rodape.astro';
+import ModoScript from '../components/ModoScript.astro';
 import { igreja } from '../data/igreja';
 import { temaAtivo, temas } from '../data/tema';
 
@@ -19,9 +20,11 @@ const { titulo, descricao, semIndexar = false } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} — ${igreja.nome}` : `${igreja.nome} — Rádio Oficial`;
 const canonico = new URL(Astro.url.pathname, Astro.site);
 const imagem = new URL('/og.png', Astro.site);
+// O modo claro/noturno existe só na Claridade.
+const temModoNoturno = temaAtivo === 'claridade';
 ---
 <!doctype html>
-<html lang="pt-BR" data-tema={temaAtivo}>
+<html lang="pt-BR" data-tema={temaAtivo} data-modo={temModoNoturno ? 'claro' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -30,7 +33,8 @@ const imagem = new URL('/og.png', Astro.site);
     {semIndexar && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonico} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content={temas[temaAtivo].corNavegador} />
+    <meta name="theme-color" content={temas[temaAtivo].corNavegador} data-escuro={temas.vigilia.corNavegador} />
+    {temModoNoturno && <ModoScript />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={igreja.nome} />

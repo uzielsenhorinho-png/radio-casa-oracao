@@ -1,5 +1,7 @@
 /* Vigília — quase preto, papel e laranja-brasa. Forte, noturno, voz de rádio. */
-:root[data-tema='vigilia'] {
+/* Cores: valem para o tema Vigília e para o modo noturno da Claridade. */
+:root[data-tema='vigilia'],
+:root[data-tema='claridade'][data-modo='escuro'] {
   color-scheme: dark;
   --cor-fundo: #0e0f12;
   --cor-fundo-alt: #16181d;
@@ -11,28 +13,27 @@
   --cor-link: #ffa266;
   --cor-borda: #30343d;
   --cor-campo-borda: #7b808c;
-
   --cor-marca: #0e0f12;
   --cor-marca-2: #1d2026;
   --cor-marca-texto: #f7f4ec;
   --cor-marca-suave: #b9bbc3;
   --cor-marca-destaque: #ff8a3d;
-
   --cor-botao: #ff8a3d;
   --cor-botao-hover: #ffa266;
   --cor-botao-texto: #17100b;
-
   --porta-arco: #23262e;
   --porta-pedra: #3a3f4a;
   --porta-folha: #3a3f4a;
   --porta-folha-2: #2a2e37;
   --porta-luz: #ff8a3d;
   --porta-macaneta: #f7f4ec;
+}
 
+/* Fontes e formatos: só do tema Vigília. */
+:root[data-tema='vigilia'] {
   --fonte-titulo: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
   --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
   --peso-titulo: 800;
-
   --raio: 6px;
   --raio-botao: 4px;
   --sombra: none;

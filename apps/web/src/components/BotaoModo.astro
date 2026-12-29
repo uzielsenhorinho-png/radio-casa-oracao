@@ -1,0 +1,26 @@
+---
+/** Lua no modo claro, sol no noturno. Começa escondido: sem JavaScript não aparece. */
+---
+<button type="button" class="modo" data-alternar-modo hidden aria-label="Ativar modo noturno">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path class="lua" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" />
+    <g class="sol">
+      <circle cx="12" cy="12" r="4.200" />
+      <path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400" />
+    </g>
+  </svg>
+</button>
+
+<style>
+  .modo {
+    width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; cursor: pointer;
+    background: transparent; color: var(--cor-titulo);
+    border: 1px solid var(--cor-borda); border-radius: var(--raio-botao);
+    transition: background-color .2s, transform .15s;
+  }
+  .modo:hover { background: var(--cor-fundo-alt); }
+  .modo:active { transform: scale(.95); }
+  svg { width: 20px; height: 20px; }
+  .sol, :global([data-modo='escuro']) .lua { display: none; }
+  :global([data-modo='escuro']) .sol { display: inline; }
+</style>

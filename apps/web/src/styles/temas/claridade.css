@@ -1,5 +1,6 @@
 /* Claridade — branco, azul-cobalto e amarelo-sol. Limpo, cara de sistema atual. */
 :root[data-tema='claridade'] {
+  color-scheme: light;
   --cor-fundo: #ffffff;
   --cor-fundo-alt: #eef3fd;
   --cor-superficie: #ffffff;
@@ -62,3 +63,32 @@
 :root[data-tema='claridade'] .tag { border: 0; background: var(--cor-marca-destaque); color: var(--cor-titulo); font-weight: 600; }
 :root[data-tema='claridade'] .cartao { border-width: 1px; }
 :root[data-tema='claridade'] .caixa-form h1 { font-size: 28px; }
+:root[data-tema='claridade'] .player .rotulo { color: #fff; }
+
+/*
+ * MODO NOTURNO: as cores vêm de vigilia.css; fontes e formatos continuam os de cima.
+ * Aqui só os ajustes em lugares onde o azul da marca precisa virar outra cor.
+ */
+:root[data-tema='claridade'][data-modo='escuro'] {
+  /* porta: folha cinza-ardósia com a luz laranja saindo de dentro */
+  --porta-arco: #2b2f39;
+  --porta-pedra: #4a505e;
+  --porta-folha: #4a505e;
+  --porta-folha-2: #2b2f39;
+}
+:root[data-tema='claridade'][data-modo='escuro'] .topo .selo { background: var(--cor-marca-destaque); color: var(--cor-botao-texto); }
+:root[data-tema='claridade'][data-modo='escuro'] .hero,
+:root[data-tema='claridade'][data-modo='escuro'] .cabeca {
+  background: radial-gradient(ellipse at 85% 100%, rgba(255, 138, 61, .2), transparent 58%), var(--cor-fundo-alt);
+}
+:root[data-tema='claridade'][data-modo='escuro'] .hero { border: 1px solid var(--cor-borda); }
+:root[data-tema='claridade'][data-modo='escuro'] .cabeca { border-bottom: 1px solid var(--cor-borda); }
+:root[data-tema='claridade'][data-modo='escuro'] .hero-arte { background: var(--cor-superficie); border: 1px solid var(--cor-borda); }
+:root[data-tema='claridade'][data-modo='escuro'] .tag { color: var(--cor-botao-texto); }
+:root[data-tema='claridade'][data-modo='escuro'] .secao-alt { border-block: 1px solid var(--cor-borda); }
+:root[data-tema='claridade'][data-modo='escuro'] li.proximo { background: var(--cor-botao); border-color: var(--cor-botao); }
+:root[data-tema='claridade'][data-modo='escuro'] li.proximo time,
+:root[data-tema='claridade'][data-modo='escuro'] li.proximo h3 { color: var(--cor-botao-texto); }
+:root[data-tema='claridade'][data-modo='escuro'] li.proximo .selo { background: var(--cor-botao-texto); color: var(--cor-marca-texto); }
+:root[data-tema='claridade'][data-modo='escuro'] .rodape { background: var(--cor-fundo-alt); border-top: 1px solid var(--cor-borda); }
+:root[data-tema='claridade'][data-modo='escuro'] .preparo { background: #2a2113; border-color: #a97c2f; color: var(--cor-texto); }

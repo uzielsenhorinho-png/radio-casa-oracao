@@ -1,5 +1,7 @@
 ---
 import Marca from './Marca.astro';
+import BotaoModo from './BotaoModo.astro';
+import { temaAtivo } from '../data/tema';
 
 const links = [
   { href: '/', texto: 'Início' },
@@ -14,10 +16,13 @@ const atual = Astro.url.pathname.replace(/\/?$/, '/');
     <Marca />
     <span class="marca-nome">Casa de Oração do<br />Senhor Jesus Cristo</span>
   </a>
-  <a class="entrar" href="/painel/entrar/" aria-current={atual === '/painel/entrar/' ? 'page' : undefined}>
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
-    Entrar
-  </a>
+  <div class="acoes">
+    {temaAtivo === 'claridade' && <BotaoModo />}
+    <a class="entrar" href="/painel/entrar/" aria-current={atual === '/painel/entrar/' ? 'page' : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
+      <span>Entrar</span>
+    </a>
+  </div>
   <nav aria-label="Principal">
     <ul>
       {links.map((l) => (
@@ -43,8 +48,9 @@ const atual = Astro.url.pathname.replace(/\/?$/, '/');
   }
   nav a:hover { border-bottom-color: currentColor; }
   nav a[aria-current='page'] { border-bottom-color: var(--cor-marca-destaque); color: var(--cor-marca-destaque); }
+  .acoes { grid-area: entrar; display: flex; align-items: center; gap: 8px; }
   .entrar {
-    grid-area: entrar; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
     border: 1px solid rgba(255, 255, 255, .3); border-radius: var(--raio-botao);
     color: inherit; text-decoration: none; font-weight: 600; font-size: 14px;
   }
@@ -54,5 +60,18 @@ const atual = Astro.url.pathname.replace(/\/?$/, '/');
     ul { justify-content: space-between; gap: 0 8px; }
     nav a { font-size: 14px; }
   }
-  @media (max-width: 420px) { .marca-nome { font-size: 13.5px; } .entrar { padding: 0 10px; } }
+  @media (max-width: 420px) {
+    .topo { padding-inline: 16px; column-gap: 8px; }
+    .marca { gap: 8px; }
+    .marca-nome { font-size: 13px; }
+    .acoes { gap: 6px; }
+    .entrar { padding: 0 12px; }
+    .entrar svg { display: none; }
+  }
+  /* telas muito estreitas: "Entrar" vira só o ícone (o texto segue para leitores de tela) */
+  @media (max-width: 360px) {
+    .entrar { width: 44px; padding: 0; justify-content: center; }
+    .entrar svg { display: block; }
+    .entrar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
 </style>
