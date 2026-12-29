@@ -1,5 +1,5 @@
 /** Telas do painel e quem vê cada uma. Usado no menu, no início e na proteção das páginas. */
-import { eGestor, type Acesso } from './acesso';
+import { eGestor, usaAtas, type Acesso } from './acesso';
 
 export interface Tela { id: string; href: string; nome: string; resumo: string; icone: string; ve: (a: Acesso) => boolean }
 
@@ -10,6 +10,7 @@ export const TELAS: Tela[] = [
   { id: 'inicio', href: '/painel/', nome: 'Início', resumo: '', icone: 'M5 21V10a7 7 0 0 1 14 0v11M3 21h18M15 14v.01', ve: todos },
   { id: 'minhas-escalas', href: '/painel/minhas-escalas/', nome: 'Minhas escalas', resumo: 'Veja quando você serve e confirme presença.', icone: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4', ve: todos },
   { id: 'avisos', href: '/painel/avisos/', nome: 'Avisos', resumo: 'Recados para você e sua congregação.', icone: 'M4 10v4l12 5V5zM16 9a3 3 0 0 1 0 6M7 15v5h3v-4', ve: todos },
+  { id: 'atas', href: '/painel/atas/', nome: 'Atas', resumo: 'Atas das reuniões e o papel digitalizado.', icone: 'M7 4H5v17h14V4h-2M9 3h6v4H9zM9 12h6M9 16h4', ve: usaAtas },
   { id: 'escalas', href: '/painel/escalas/', nome: 'Escalas', resumo: 'Monte escalas e acompanhe as confirmações.', icone: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5h5M16 9h5M17 13h4', ve: eGestor },
   { id: 'cultos', href: '/painel/cultos/', nome: 'Cultos', resumo: 'Agenda de cultos e eventos.', icone: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', ve: eGestor },
   { id: 'congregacoes', href: '/painel/congregacoes/', nome: 'Congregações', resumo: 'Cadastro, região e publicação no site.', icone: 'M3 21h18M5 21V9l7-5 7 5v12M10 21v-5a2 2 0 0 1 4 0v5', ve: presbitero },

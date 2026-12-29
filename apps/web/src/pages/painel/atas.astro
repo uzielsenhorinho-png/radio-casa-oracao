@@ -1,0 +1,11 @@
+---
+import Painel from '../../layouts/Painel.astro';
+import '../../painel/atas.css';
+---
+<Painel titulo="Atas" />
+
+<script>
+  import { iniciar } from '../../painel/iniciar';
+  import { atas } from '../../painel/telas/atas';
+  void iniciar('atas', atas);
+</script>

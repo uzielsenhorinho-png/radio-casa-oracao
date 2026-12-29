@@ -65,6 +65,9 @@ export async function congregacoesQueAdministra(a: Acesso): Promise<Congregacao[
   return todas.filter((c) => minhas.has(c.id) || (c.regiao_id && regioes.has(c.regiao_id)));
 }
 
+/** Quem vê o menu "Atas". Só presbítero e autor leem cada ata: quem filtra é o banco. */
+export const usaAtas = (a: Acesso) => a.e_presbitero || a.vinculos.some((v) => v.papel === 'secretario');
+
 export function descreverAcesso(a: Acesso): string[] {
   return [
     ...(a.e_presbitero ? ['Presbítero'] : []),

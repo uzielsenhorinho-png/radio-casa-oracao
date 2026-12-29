@@ -6,6 +6,9 @@ const chave = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
 let cliente: SupabaseClient | null = null;
 
+/** Para o envio de arquivo com barra de progresso (o supabase-js não informa o andamento). */
+export const projeto = { url, chave };
+
 export function supabase(): SupabaseClient {
   if (!url || !chave) throw new Error('Sistema em preparação.');
   // sessionStorage: a sessão termina ao fechar a aba (aparelhos da igreja são compartilhados).
