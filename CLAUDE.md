@@ -165,9 +165,8 @@ Dentro do `index.html`:
 ## Informações passadas pelo dono
 
 - **Congregações:** entre 6 e 20, contando a sede. Cidades citadas pelo dono (RS):
-  Porto Alegre, Viamão, Alvorada, Canoas, Gravataí, Sapiranga, "Santa Velha" (nome a
-  confirmar — pode ter sido mal transcrito) e uma em **Santa Catarina** (cidade a
-  confirmar). Qual é a sede e os endereços ainda não foram informados.
+  Porto Alegre, Viamão, Alvorada, Canoas, Gravataí, Sapiranga, Estância Velha e uma
+  em **Santa Catarina** (cidade a confirmar). Qual é a sede e os endereços ainda não foram informados.
 - **Dízimos e ofertas:** o sistema deve guardar **as duas coisas** — os totais por
   culto/mês **e** quanto cada pessoa contribuiu. Valor por pessoa é dado sensível:
   acesso restrito (tesouraria, pastor da congregação, presbítero), auditoria e LGPD.
