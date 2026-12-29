@@ -178,6 +178,9 @@ Dentro do `index.html`:
   **Acesso às atas: somente o presbítero e a pessoa que escreveu a ata** (nem pastores,
   nem pastor de região, nem obreiros). Só o presbítero aprova; aprovada, fica travada.
   Quem escreve a ata é o **secretário** (confirmado pelo dono).
+  Quem **deixa de ser secretário perde o acesso** às atas (inclusive às que escreveu).
+  Secretário **não** precisa de verificação em 2 etapas por enquanto (só presbítero e
+  pastores precisam).
 - **Hierarquia (a confirmar):** no topo o **presbítero**; abaixo dele, um **pastor
   responsável por uma região** (grupo de congregações). Regiões, sede, responsável por
   congregação e quem nomeia quem ainda não foram informados.
