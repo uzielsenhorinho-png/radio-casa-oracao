@@ -9,10 +9,11 @@
 | `migrations/20261229000200_regioes_cargos.sql` | Regiões, pastor de região, cargos e `meu_acesso()`. |
 | `migrations/20261229000300_atas.sql` | Atas de reunião, digitalizações e bucket privado `atas`. |
 | `migrations/20261229000400_exigir_aal2.sql` | O banco exige a verificação em 2 etapas (`aal2`) de quem tem poder administrativo. |
+| `migrations/20261229000500_cargos_por_congregacao.sql` | Cada congregação passa a ter a própria lista de cargos, a partir de modelos. |
 | `functions/convidar-pessoa/` | Edge Function de convite (só presbítero). |
 | `tests/_stub_supabase.sql` | Imitação mínima do Supabase para testar localmente. **Nunca aplicar no projeto real.** |
 | `tests/_dados.sql` | Pessoas e congregações fictícias dos testes. |
-| `tests/01..07_*.sql` | Testes pgTAP que provam o isolamento. |
+| `tests/01..08_*.sql` | Testes pgTAP que provam o isolamento. |
 | `tests/rodar.sh` | Cria um Postgres descartável, aplica tudo e roda os testes. |
 
 Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/tests/rodar.sh`.
@@ -24,7 +25,7 @@ Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/t
 - **Pastor e secretário:** escrevem só na própria congregação (avisos, cultos, escalas, dados da congregação).
 - **Mídia:** edita a grade da rádio e a configuração do site.
 - **Pastor de região** (tabela `vinculos_regiao`): o mesmo que o pastor, em todas as congregações da sua região. Não vale se o perfil ou a região estiverem desativados. Não muda a região de uma congregação nem cria vínculos.
-- **Cargos:** funções da igreja; não dão permissão. O presbítero edita a lista; quem administra a congregação atribui e remove (a pessoa precisa ter vínculo nela); cada um lê os seus.
+- **Cargos:** funções da igreja; não dão permissão. Cada congregação tem a própria lista: quem a administra edita, atribui e remove (a pessoa precisa ter vínculo nela e o cargo tem de ser dessa congregação); o presbítero, em todas. Membros leem a lista da sua congregação e cada um lê os cargos que exerce. Congregação nova recebe cópia dos modelos ativos (Portaria, Ministro de louvor, Conselheira, Tesouraria), que só o presbítero edita; mudar um modelo não altera listas já criadas. Cargo em uso não é apagado (desative-o).
 - **Obreiro e demais:** leem o que é destinado a eles; em escalas, só a própria linha, e só mudam a própria confirmação.
 - **Auditoria:** registra toda alteração; só o presbítero lê; ninguém edita nem apaga.
 
@@ -47,7 +48,8 @@ No código: `privado.sessao_forte()`, `privado.precisa_2_etapas()` e `privado.se
 | `regioes` | logados; visitante só `id` e `nome` das ativas | presbítero |
 | `congregacoes.regiao_id` | como a congregação | presbítero |
 | `vinculos_regiao` | a própria pessoa e o presbítero | presbítero (nunca o próprio) |
-| `cargos` | logados | presbítero |
+| `cargos_modelo` | logados | presbítero |
+| `cargos` (`congregacao_id` obrigatório) | membros e quem administra a congregação | quem administra a congregação |
 | `pessoa_cargos` | a própria pessoa e quem administra a congregação | quem administra a congregação |
 
 `public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `aal` (nível da sessão), `precisa_2_etapas`, `e_presbitero` (diz quem a pessoa é, mesmo em `aal1`), `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.

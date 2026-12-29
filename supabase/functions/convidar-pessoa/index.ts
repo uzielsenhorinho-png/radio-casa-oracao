@@ -93,7 +93,8 @@ Deno.serve(async (req) => {
     if (congregacao.error) throw congregacao.error;
     if (!congregacao.data) return responder(400, { erro: "Dados inválidos." });
     if (convite.cargo_ids.length > 0) {
-      const cargos = await admin.from("cargos").select("id").in("id", convite.cargo_ids).eq("ativo", true);
+      const cargos = await admin.from("cargos").select("id").in("id", convite.cargo_ids)
+        .eq("congregacao_id", convite.congregacao_id).eq("ativo", true);
       if (cargos.error) throw cargos.error;
       if (cargos.data.length !== convite.cargo_ids.length) return responder(400, { erro: "Dados inválidos." });
     }

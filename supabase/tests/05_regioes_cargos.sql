@@ -48,36 +48,40 @@ select pg_temp.como('03', 'aal2');  -- pastor B
 select throws_ok($$ update congregacoes set regiao_id = '10000000-0000-0000-0000-000000000000' where nome = 'Congregação B' $$,
   '42501', null, 'pastor não muda a própria região');
 
--- Não-presbítero não edita cargos nem regiões
+-- Pastor não edita cargos de outra congregação, nem regiões
 select pg_temp.como('02', 'aal2');
-select throws_ok($$ insert into cargos (nome) values ('x') $$, '42501', null, 'pastor não cria cargo');
-select is_empty($$ update cargos set nome = 'x' returning 1 $$, 'pastor não altera cargo');
-select is_empty($$ delete from cargos returning 1 $$, 'pastor não apaga cargo');
+select throws_ok($$ insert into cargos (congregacao_id, nome) values ('b0000000-0000-0000-0000-000000000000', 'x') $$, '42501', null, 'pastor não cria cargo em outra congregação');
+select is_empty($$ update cargos set nome = 'x' where congregacao_id = 'b0000000-0000-0000-0000-000000000000' returning 1 $$, 'pastor não altera cargo de outra');
+select is_empty($$ delete from cargos where congregacao_id = 'b0000000-0000-0000-0000-000000000000' returning 1 $$, 'pastor não apaga cargo de outra');
 select throws_ok($$ insert into regioes (nome) values ('x') $$, '42501', null, 'pastor não cria região');
 select is_empty($$ update regioes set nome = 'x' returning 1 $$, 'pastor não altera região');
 select is_empty($$ delete from regioes returning 1 $$, 'pastor não apaga região');
-select is((select count(*) from cargos)::int, 4, 'autenticado lê os cargos da semente');
+select is((select count(*) from cargos)::int, 4, 'pastor lê só os cargos da própria congregação');
 
 -- Atribuição de cargos
+reset role;  -- o pastor A não enxerga a lista da B
+select set_config('teste.portaria_b', id::text, true) from cargos
+  where nome = 'Portaria' and congregacao_id = 'b0000000-0000-0000-0000-000000000000';
+select pg_temp.como('02', 'aal2');
 select lives_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
-  select '00000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Portaria' $$,
+  select '00000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Portaria' and congregacao_id = 'a0000000-0000-0000-0000-000000000000' $$,
   'pastor atribui cargo na própria congregação');
 select throws_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
-  select '00000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Portaria' $$,
+  values ('00000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000000', current_setting('teste.portaria_b')::uuid) $$,
   '42501', null, 'pastor não atribui cargo em outra congregação');
 select throws_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
-  select '00000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Portaria' $$,
+  select '00000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Portaria' and congregacao_id = 'a0000000-0000-0000-0000-000000000000' $$,
   '42501', null, 'pastor não dá cargo a quem não é da congregação');
 select pg_temp.como('08', 'aal2');
 select lives_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
-  select '00000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Conselheira' $$,
+  select '00000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Conselheira' and congregacao_id = 'a0000000-0000-0000-0000-000000000000' $$,
   'pastor de região atribui cargo na região');
 
 select pg_temp.como('04');
 select is((select count(*) from pessoa_cargos)::int, 1, 'pessoa lê só os próprios cargos');
 select is_empty($$ delete from pessoa_cargos returning 1 $$, 'pessoa não remove cargo');
 select throws_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
-  select '00000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Tesouraria' $$,
+  select '00000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Tesouraria' and congregacao_id = 'a0000000-0000-0000-0000-000000000000' $$,
   '42501', null, 'pessoa não se atribui cargo');
 select pg_temp.como('02', 'aal2');
 select is((select count(*) from pessoa_cargos)::int, 2, 'administrador lê os cargos da congregação');
@@ -93,7 +97,7 @@ select is(meu_acesso(), jsonb_build_object(
     'regioes', '[]'::jsonb,
     'cargos', (select jsonb_build_array(jsonb_build_object('cargo_id', id, 'cargo_nome', nome,
                  'congregacao_id', 'a0000000-0000-0000-0000-000000000000', 'congregacao_nome', 'Congregação A'))
-               from cargos where nome = 'Portaria')),
+               from cargos where nome = 'Portaria' and congregacao_id = 'a0000000-0000-0000-0000-000000000000')),
   'meu_acesso devolve exatamente os dados do próprio usuário');
 select pg_temp.como('08', 'aal2');
 select is(meu_acesso() -> 'regioes', '[{"regiao_id":"10000000-0000-0000-0000-000000000000","regiao_nome":"Norte"}]'::jsonb,

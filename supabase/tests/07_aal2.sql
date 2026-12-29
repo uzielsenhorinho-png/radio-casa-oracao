@@ -30,7 +30,7 @@ select throws_ok($$ insert into vinculos_regiao (perfil_id, regiao_id) values
   ('00000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000000') $$,
   '42501', null, 'presbítero aal1 não cria vínculo de região');
 select throws_ok($$ insert into regioes (nome) values ('x') $$, '42501', null, 'presbítero aal1 não cria região');
-select throws_ok($$ insert into cargos (nome) values ('x') $$, '42501', null, 'presbítero aal1 não cria cargo');
+select throws_ok($$ insert into cargos (congregacao_id, nome) values ('a0000000-0000-0000-0000-000000000000', 'x') $$, '42501', null, 'presbítero aal1 não cria cargo');
 select throws_ok($$ insert into avisos (titulo, texto) values ('x', 'x') $$, '42501', null, 'presbítero aal1 não cria aviso geral');
 select is_empty($$ select 1 from escalas $$, 'presbítero aal1 não lê escalas de outros');
 select is_empty($$ update perfis set ativo = false where id = '00000000-0000-0000-0000-000000000004' returning 1 $$,

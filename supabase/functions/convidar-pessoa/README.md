@@ -2,6 +2,7 @@
 
 Convida alguém por e-mail e cria perfil, vínculo e cargos. **Só o presbítero** pode usar,
 e não serve para criar outro presbítero.
+Os `cargo_ids` têm de ser cargos ativos da congregação do convite.
 
 Publicar: `supabase functions deploy convidar-pessoa` (depois do `supabase db push`).
 As chaves `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` já existem no
