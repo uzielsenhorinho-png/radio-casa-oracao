@@ -152,6 +152,10 @@ Dentro do `index.html`:
   redefine no painel do Supabase. As migrações são aplicadas pela API de gestão do
   Supabase com a credencial salva no ambiente (nunca no git).
 - Plano grátis "dorme" após ~7 dias sem uso: o dono disse que depois cuida do plano.
+- **Conta de TESTE** (criada a pedido do dono, dez/2026): `presbitero.teste@example.com`,
+  perfil "Presbítero (TESTE)", presbítero da Sede — Alvorada. Senha informada só ao dono
+  no chat (não guardada no projeto). **Apagar antes do uso real** (Authentication > Users
+  no Supabase; o perfil e o vínculo saem junto).
 
 ## Decisões do dono
 
