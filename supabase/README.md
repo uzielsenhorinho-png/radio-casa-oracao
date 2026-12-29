@@ -1,13 +1,16 @@
-# Banco de dados (Supabase) — Fase 1
+# Banco de dados (Supabase)
 
 ## Arquivos
 
 | Arquivo | O que faz |
 |---|---|
 | `migrations/20261229000000_fase1.sql` | Cria tabelas, funções de permissão, regras de acesso (RLS) e auditoria. |
+| `migrations/20261229000100_funcoes_privadas.sql` | Move as funções de permissão para o schema `privado`. |
+| `migrations/20261229000200_regioes_cargos.sql` | Regiões, pastor de região, cargos e `meu_acesso()`. |
+| `functions/convidar-pessoa/` | Edge Function de convite (só presbítero). |
 | `tests/_stub_supabase.sql` | Imitação mínima do Supabase para testar localmente. **Nunca aplicar no projeto real.** |
 | `tests/_dados.sql` | Pessoas e congregações fictícias dos testes. |
-| `tests/01..04_*.sql` | Testes pgTAP que provam o isolamento. |
+| `tests/01..05_*.sql` | Testes pgTAP que provam o isolamento. |
 | `tests/rodar.sh` | Cria um Postgres descartável, aplica tudo e roda os testes. |
 
 Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/tests/rodar.sh`.
@@ -18,10 +21,26 @@ Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/t
 - **Presbítero:** tudo, em todas as congregações. Só ele cria vínculos (função de cada pessoa), nunca o próprio.
 - **Pastor e secretário:** escrevem só na própria congregação (avisos, cultos, escalas, dados da congregação).
 - **Mídia:** edita a grade da rádio e a configuração do site.
+- **Pastor de região** (tabela `vinculos_regiao`): o mesmo que o pastor, em todas as congregações da sua região. Não vale se o perfil ou a região estiverem desativados. Não muda a região de uma congregação nem cria vínculos.
+- **Cargos:** funções da igreja; não dão permissão. O presbítero edita a lista; quem administra a congregação atribui e remove (a pessoa precisa ter vínculo nela); cada um lê os seus.
 - **Obreiro e demais:** leem o que é destinado a eles; em escalas, só a própria linha, e só mudam a própria confirmação.
 - **Auditoria:** registra toda alteração; só o presbítero lê; ninguém edita nem apaga.
 
 Tesoureiro e líder já existem como funções, mas ainda não têm poder extra. Não há nada de financeiro nesta fase.
+
+## Tabelas novas
+
+| Tabela | Lê | Escreve |
+|---|---|---|
+| `regioes` | logados; visitante só `id` e `nome` das ativas | presbítero |
+| `congregacoes.regiao_id` | como a congregação | presbítero |
+| `vinculos_regiao` | a própria pessoa e o presbítero | presbítero (nunca o próprio) |
+| `cargos` | logados | presbítero |
+| `pessoa_cargos` | a própria pessoa e quem administra a congregação | quem administra a congregação |
+
+`public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `e_presbitero`, `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.
+
+Função de convite: `supabase functions deploy convidar-pessoa` (ver `functions/convidar-pessoa/README.md`).
 
 ## Como aplicar depois (quando o projeto existir)
 
