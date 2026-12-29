@@ -1,0 +1,62 @@
+---
+import { programasDoDia, semana } from '../data/programacao';
+---
+<div class="hoje">
+  <noscript><p class="aviso">Ative o JavaScript para ver o dia de hoje, ou consulte a <a href="/programacao/">programação da semana</a>.</p></noscript>
+  {semana.map(({ dia, nome }) => {
+    const lista = programasDoDia(dia);
+    return (
+      <div data-dia={dia} hidden>
+        <p class="dia">{nome === 'Sábado' || nome === 'Domingo' ? nome : `${nome}-feira`}</p>
+        {lista.length === 0 ? (
+          <p class="aviso">Não há programa na grade de hoje.</p>
+        ) : (
+          <ul>
+            {lista.map((p) => (
+              <li class="cartao" data-hora={p.hora}>
+                <time datetime={p.hora}>{p.hora}</time>
+                <h3>{p.nome}</h3>
+                <span class="selo" hidden>Próximo</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  })}
+</div>
+
+<script>
+  // Horário de Brasília, independentemente do fuso do aparelho.
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? '';
+  const dia = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(valor('weekday'));
+  const agora = `${valor('hour')}:${valor('minute')}`;
+
+  const painel = document.querySelector<HTMLElement>(`.hoje [data-dia="${dia}"]`);
+  if (painel) {
+    painel.hidden = false;
+    const proximo = [...painel.querySelectorAll<HTMLElement>('[data-hora]')].find((c) => (c.dataset.hora ?? '') > agora);
+    if (proximo) {
+      proximo.classList.add('proximo');
+      proximo.querySelector('.selo')?.removeAttribute('hidden');
+    }
+  }
+</script>
+
+<style>
+  .dia { color: var(--cor-texto-suave); margin-bottom: 12px; font-weight: 500; }
+  ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 18px; }
+  time { display: block; font-family: var(--fonte-titulo); font-weight: 700; font-size: 36px; line-height: 1; color: var(--cor-ouro); }
+  h3 { font-family: var(--fonte-corpo); font-weight: 600; font-size: 17px; color: var(--cor-noite); margin-top: 10px; }
+  .selo {
+    display: inline-block; margin-top: 12px; padding: 2px 12px; border-radius: var(--raio-pill);
+    background: var(--cor-ouro-claro); color: var(--cor-noite); font-size: 12px; font-weight: 600;
+  }
+  li.proximo { background: var(--cor-noite); border-color: var(--cor-noite); }
+  li.proximo time { color: var(--cor-ouro-claro); }
+  li.proximo h3 { color: var(--cor-branco); }
+  .aviso { color: var(--cor-texto-suave); margin-bottom: 8px; }
+</style>

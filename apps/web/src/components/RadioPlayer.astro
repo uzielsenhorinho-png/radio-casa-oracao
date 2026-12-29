@@ -1,0 +1,93 @@
+---
+const bruto = (import.meta.env.PUBLIC_RADIO_URL ?? '').trim();
+// Só aceita endereços http(s); qualquer outra coisa conta como "sem rádio".
+const url = /^https?:\/\//i.test(bruto) ? bruto : '';
+---
+<div class="player" data-estado="parado">
+  <button type="button" class="tocar" disabled aria-label={url ? 'Ouvir a rádio ao vivo' : 'Transmissão ainda não disponível'}>
+    <svg class="ic-tocar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+    <svg class="ic-pausar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
+  </button>
+  <div class="texto">
+    <p class="rotulo">{url && <span class="ponto" aria-hidden="true"></span>}Ao vivo</p>
+    <p class="titulo">{url ? 'Rádio Casa de Oração' : 'Transmissão em breve'}</p>
+    <p class="status" role="status">{url ? 'Toque para ouvir' : 'Estamos preparando a rádio.'}</p>
+  </div>
+  <div class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  {url && <audio preload="none" data-src={url}></audio>}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.player').forEach((player) => {
+    const audio = player.querySelector('audio');
+    const botao = player.querySelector<HTMLButtonElement>('.tocar');
+    const status = player.querySelector<HTMLElement>('.status');
+    if (!audio || !botao || !status) return;
+
+    const mudar = (estado: 'parado' | 'carregando' | 'tocando' | 'erro', aviso: string) => {
+      player.dataset.estado = estado;
+      status.textContent = aviso;
+      const ativo = estado === 'tocando' || estado === 'carregando';
+      botao.setAttribute('aria-label', ativo ? 'Pausar a rádio' : 'Ouvir a rádio ao vivo');
+    };
+    const parar = () => {
+      // Solta o fluxo para que o próximo play volte ao ponto ao vivo.
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      mudar('parado', 'Toque para ouvir');
+    };
+    const falhar = () => {
+      if (player.dataset.estado === 'parado') return;
+      mudar('erro', 'Não foi possível conectar. Tente novamente.');
+    };
+
+    botao.disabled = false;
+    botao.addEventListener('click', () => {
+      if (player.dataset.estado === 'tocando' || player.dataset.estado === 'carregando') return parar();
+      mudar('carregando', 'Conectando…');
+      audio.src = audio.dataset.src ?? '';
+      audio.play().catch(falhar);
+    });
+    audio.addEventListener('playing', () => mudar('tocando', 'Tocando agora'));
+    audio.addEventListener('waiting', () => mudar('carregando', 'Carregando…'));
+    audio.addEventListener('error', falhar);
+    audio.addEventListener('ended', parar);
+    // Pausa vinda do sistema (fone desconectado, tela de bloqueio).
+    audio.addEventListener('pause', () => {
+      if (player.dataset.estado === 'tocando' && audio.paused) parar();
+    });
+  });
+</script>
+
+<style>
+  .player {
+    display: flex; align-items: center; gap: 18px; max-width: 480px; padding: 16px 22px 16px 18px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 20px; backdrop-filter: blur(8px);
+  }
+  .tocar {
+    width: 58px; height: 58px; border-radius: 50%; border: 0; flex-shrink: 0; cursor: pointer;
+    display: grid; place-items: center; background: var(--cor-ouro-claro); color: var(--cor-noite);
+    box-shadow: 0 0 0 7px rgba(var(--rgb-ouro-claro), .18); transition: transform .15s;
+  }
+  .tocar:active:not(:disabled) { transform: scale(.95); }
+  .tocar:disabled { cursor: not-allowed; background: rgba(var(--rgb-ouro-claro), .45); box-shadow: none; }
+  .tocar svg { width: 26px; height: 26px; }
+  .ic-pausar, [data-estado='tocando'] .ic-tocar, [data-estado='carregando'] .ic-tocar { display: none; }
+  [data-estado='tocando'] .ic-pausar, [data-estado='carregando'] .ic-pausar { display: block; }
+  .texto { min-width: 0; line-height: 1.35; }
+  .rotulo { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: #ff9d8f; }
+  .ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 7px; }
+  .titulo { font-weight: 600; margin-top: 2px; }
+  .status { font-size: 13px; color: var(--cor-texto-noite); }
+  .barras { margin-left: auto; display: flex; align-items: flex-end; gap: 3px; height: 28px; }
+  .barras i { width: 3px; height: 30%; border-radius: 2px; background: rgba(var(--rgb-ouro-claro), .6); }
+  .barras i:nth-child(2n) { height: 65%; }
+  .barras i:nth-child(3n + 1) { height: 45%; }
+  [data-estado='tocando'] .barras i { background: var(--cor-ouro-claro); animation: onda .9s ease-in-out infinite alternate; }
+  [data-estado='tocando'] .barras i:nth-child(2n) { animation-delay: -.4s; }
+  [data-estado='tocando'] .barras i:nth-child(3n) { animation-delay: -.7s; }
+  @keyframes onda { from { height: 20%; } to { height: 100%; } }
+  @media (max-width: 420px) { .barras { display: none; } }
+</style>

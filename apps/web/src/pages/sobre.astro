@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import { igreja } from '../data/igreja';
+---
+<Base titulo="Sobre" descricao="Conheça a missão da Casa de Oração do Senhor Jesus Cristo e da sua rádio.">
+  <CabecaPagina etiqueta="Nossa missão" titulo="Levando a Palavra" destaque="além dos muros">
+    {igreja.nome}
+  </CabecaPagina>
+  <div class="secao sobre">
+    <div class="texto">
+      <p class="abre">A Rádio da {igreja.nome} nasceu do desejo de alcançar cada lar com a mensagem do Evangelho.</p>
+      <p>Palavra, louvor e oração, diretamente da Casa de Oração para onde você estiver.</p>
+      <p><a href="/programacao/">Conheça a programação</a></p>
+    </div>
+    <figure>
+      <blockquote><p>“Porque a minha casa será chamada casa de oração para todos os povos”</p></blockquote>
+      <figcaption>Isaías 56:7</figcaption>
+    </figure>
+  </div>
+</Base>
+
+<style>
+  .sobre { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: calc(1040px + var(--margem) * 2); margin: 0 auto; }
+  .texto { display: grid; gap: 18px; }
+  .abre { font-family: var(--fonte-titulo); font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-noite); }
+  figure {
+    background: var(--cor-creme-2); border-radius: 999px 999px var(--raio) var(--raio);
+    padding: 128px 40px 56px; text-align: center; outline: 1px solid var(--cor-ouro); outline-offset: 8px;
+  }
+  blockquote p { font-family: var(--fonte-titulo); font-style: italic; font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-noite); }
+  figcaption { margin-top: 16px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-ouro-texto); font-weight: 600; }
+  @media (max-width: 760px) { .sobre { grid-template-columns: 1fr; } }
+</style>

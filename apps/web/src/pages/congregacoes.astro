@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import { congregacoes } from '../data/congregacoes';
+import { igreja } from '../data/igreja';
+
+const cidades = [...new Set(congregacoes.map((c) => c.cidade))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const mapa = (endereco: string, cidade: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${endereco}, ${cidade}, Brasil`)}`;
+---
+<Base titulo="Congregações" descricao="Encontre uma congregação da Casa de Oração do Senhor Jesus Cristo na sua cidade.">
+  <CabecaPagina etiqueta="Congregações" titulo="Encontre a Casa" destaque="perto de você">
+    Escolha a cidade para ver as congregações.
+  </CabecaPagina>
+  <div class="secao area">
+    <div class="campo filtro">
+      <label for="cidade">Cidade</label>
+      <select id="cidade" disabled={cidades.length === 0}>
+        <option value="">{cidades.length ? 'Todas as cidades' : 'Nenhuma cidade cadastrada ainda'}</option>
+        {cidades.map((c) => <option value={c}>{c}</option>)}
+      </select>
+    </div>
+
+    {congregacoes.length === 0 ? (
+      <div class="vazio">
+        <h2>Em breve, por aqui</h2>
+        <p>
+          Os endereços das congregações ainda estão sendo reunidos. Enquanto isso,
+          fale com a gente pelo <a href={igreja.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>.
+        </p>
+      </div>
+    ) : (
+      <ul>
+        {congregacoes.map((c) => (
+          <li class="cartao" data-cidade={c.cidade}>
+            <p class="etiqueta">{c.cidade}</p>
+            <h2>{c.nome}</h2>
+            <p>{c.endereco}</p>
+            <a href={mapa(c.endereco, c.cidade)} target="_blank" rel="noopener noreferrer">Ver no mapa</a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</Base>
+
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#cidade');
+  select?.addEventListener('change', () => {
+    document.querySelectorAll<HTMLElement>('li[data-cidade]').forEach((item) => {
+      item.hidden = select.value !== '' && item.dataset.cidade !== select.value;
+    });
+  });
+</script>
+
+<style>
+  .area { max-width: calc(960px + var(--margem) * 2); margin: 0 auto; }
+  .filtro { max-width: 440px; margin-bottom: 32px; }
+  ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 18px; }
+  h2 { font-size: 28px; margin: 4px 0 8px; }
+</style>

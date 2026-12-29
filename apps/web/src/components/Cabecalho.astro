@@ -1,0 +1,51 @@
+---
+import Cruz from './Cruz.astro';
+
+const links = [
+  { href: '/', texto: 'Início' },
+  { href: '/programacao/', texto: 'Programação' },
+  { href: '/congregacoes/', texto: 'Congregações' },
+  { href: '/sobre/', texto: 'Sobre' },
+];
+const atual = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<header class="topo escuro">
+  <a class="marca" href="/">
+    <span class="selo"><Cruz class="selo-cruz" /></span>
+    <span class="marca-nome">Casa de Oração do<br />Senhor Jesus Cristo</span>
+  </a>
+  <nav aria-label="Principal">
+    <ul>
+      {links.map((l) => (
+        <li><a href={l.href} aria-current={atual === l.href ? 'page' : undefined}>{l.texto}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .topo {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px;
+    padding: 18px var(--margem); background: var(--cor-noite); color: var(--cor-branco);
+    border-bottom: 1px solid rgba(var(--rgb-ouro-claro), .22);
+  }
+  .marca { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .selo {
+    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--cor-ouro-claro);
+    display: grid; place-items: center; color: var(--cor-ouro-claro); flex-shrink: 0;
+  }
+  .selo :global(.selo-cruz) { width: 16px; height: 21px; }
+  .marca-nome { font-family: var(--fonte-titulo); font-weight: 700; font-size: 19px; line-height: 1.1; }
+  ul { display: flex; flex-wrap: wrap; list-style: none; gap: 0 28px; }
+  nav a {
+    display: inline-block; padding: 10px 0; color: var(--cor-branco); text-decoration: none;
+    font-size: 14px; letter-spacing: .4px; border-bottom: 2px solid transparent;
+  }
+  nav a:hover { border-bottom-color: rgba(var(--rgb-ouro-claro), .5); }
+  nav a[aria-current='page'] { border-bottom-color: var(--cor-ouro-claro); color: var(--cor-ouro-claro); }
+  @media (max-width: 640px) {
+    nav { width: 100%; }
+    ul { justify-content: space-between; gap: 0 8px; }
+    nav a { font-size: 13.5px; letter-spacing: 0; }
+  }
+</style>

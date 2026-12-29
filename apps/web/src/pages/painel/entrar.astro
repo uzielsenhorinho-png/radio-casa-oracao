@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cruz from '../../components/Cruz.astro';
+
+const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+---
+<Base titulo="Entrar no painel" descricao="Acesso restrito à liderança e aos obreiros." semIndexar>
+  <div class="fundo">
+    <div class="caixa">
+      <Cruz class="caixa-cruz" />
+      <h1>Área restrita</h1>
+      <p class="apoio">Acesso para a liderança e os obreiros.</p>
+
+      {!configurado && (
+        <p class="preparo" id="preparo">
+          <strong>Sistema em preparação.</strong> O acesso ao painel ainda não está disponível.
+        </p>
+      )}
+
+      <form id="entrar" method="post" data-configurado={String(configurado)} aria-describedby={configurado ? undefined : 'preparo'}>
+        <fieldset disabled>
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="botao" type="submit">Entrar</button>
+        </fieldset>
+        <p class="retorno" role="status"></p>
+      </form>
+      <noscript><p class="preparo">Ative o JavaScript para entrar.</p></noscript>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#entrar');
+  const campos = form?.querySelector('fieldset');
+  const retorno = form?.querySelector<HTMLElement>('.retorno');
+  const url = import.meta.env.PUBLIC_SUPABASE_URL;
+  const chave = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+
+  // Sem as variáveis de ambiente, nada é carregado nem conectado.
+  if (form && campos && retorno && url && chave) {
+    campos.disabled = false;
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const dados = new FormData(form);
+      campos.disabled = true;
+      retorno.textContent = 'Entrando…';
+      try {
+        const { createClient } = await import('@supabase/supabase-js');
+        // Ainda não há painel: a sessão não é guardada no aparelho.
+        const supabase = createClient(url, chave, { auth: { persistSession: false } });
+        const { error } = await supabase.auth.signInWithPassword({
+          email: String(dados.get('email')),
+          password: String(dados.get('senha')),
+        });
+        if (error) {
+          retorno.textContent = 'Não foi possível entrar. Confira o e-mail e a senha.';
+          campos.disabled = false;
+          return;
+        }
+        form.reset();
+        retorno.textContent = 'Acesso confirmado. O painel ainda está em construção.';
+      } catch {
+        retorno.textContent = 'Falha de conexão. Tente novamente.';
+        campos.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .fundo {
+    min-height: 100%; display: grid; place-items: center; padding: clamp(32px, 7vw, 80px) 20px;
+    background: radial-gradient(circle at 50% 0, rgba(var(--rgb-ouro-claro), .28), transparent 55%), var(--cor-creme-2);
+  }
+  .caixa {
+    width: min(440px, 100%); background: var(--cor-branco); text-align: center;
+    padding: 40px clamp(22px, 5vw, 40px); border-radius: 220px 220px var(--raio) var(--raio); box-shadow: 0 20px 60px rgba(var(--rgb-noite), .14);
+    border-top: 3px solid var(--cor-ouro);
+  }
+  .caixa :global(.caixa-cruz) { width: 30px; height: 40px; color: var(--cor-ouro); margin: 8px auto 12px; display: block; }
+  h1 { font-size: 36px; color: var(--cor-noite); }
+  .apoio { color: var(--cor-texto-suave); margin-bottom: 24px; }
+  .preparo { text-align: left; padding: 14px 16px; border-radius: 12px; background: #fdf0cf; border: 1px solid var(--cor-ouro); color: var(--cor-noite); margin-bottom: 22px; }
+  fieldset { border: 0; display: grid; gap: 16px; text-align: left; min-width: 0; }
+  .retorno { margin-top: 14px; color: var(--cor-noite); }
+  .retorno:empty { margin: 0; }
+</style>

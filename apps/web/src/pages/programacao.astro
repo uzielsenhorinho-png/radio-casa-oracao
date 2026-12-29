@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import { programasDoDia, semana } from '../data/programacao';
+---
+<Base titulo="Programação" descricao="Grade semanal de programas da Casa de Oração do Senhor Jesus Cristo.">
+  <CabecaPagina etiqueta="Programação" titulo="A semana na" destaque="Casa">
+    Palavra, louvor e oração. Horários de Brasília.
+  </CabecaPagina>
+  <div class="secao">
+    <ol>
+      {semana.map(({ dia, nome }) => {
+        const lista = programasDoDia(dia);
+        return (
+          <li>
+            <h2>{nome}</h2>
+            {lista.length === 0 ? (
+              <p class="sem">Sem programa na grade.</p>
+            ) : (
+              <ul>
+                {lista.map((p) => (
+                  <li><time datetime={p.hora}>{p.hora}</time><span>{p.nome}</span></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</Base>
+
+<style>
+  ol, ul { list-style: none; }
+  ol { max-width: 880px; margin: 0 auto; }
+  ol > li {
+    display: grid; grid-template-columns: 180px 1fr; gap: 8px 24px; padding: 24px 0;
+    border-bottom: 1px solid #ddd0b8;
+  }
+  ol > li:first-child { padding-top: 0; }
+  ol > li:last-child { border-bottom: 0; }
+  h2 { font-size: 30px; margin: 4px 0 0; }
+  ul { display: grid; gap: 10px; }
+  ul li {
+    display: flex; align-items: center; gap: 20px; padding: 12px 20px;
+    background: var(--cor-branco); border: 1px solid var(--cor-creme-2); border-radius: 12px; box-shadow: var(--sombra);
+  }
+  time { font-family: var(--fonte-titulo); font-weight: 700; font-size: 26px; color: var(--cor-ouro); min-width: 62px; }
+  span { font-weight: 500; color: var(--cor-noite); }
+  .sem { color: var(--cor-texto-suave); align-self: center; }
+  @media (max-width: 640px) { ol > li { grid-template-columns: 1fr; } }
+</style>

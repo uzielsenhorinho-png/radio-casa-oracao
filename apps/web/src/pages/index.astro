@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Cruz from '../components/Cruz.astro';
+import RadioPlayer from '../components/RadioPlayer.astro';
+import ProgramacaoHoje from '../components/ProgramacaoHoje.astro';
+import { igreja } from '../data/igreja';
+---
+<Base descricao="Casa de Oração do Senhor Jesus Cristo: rádio, programação da semana e congregações. Palavra, louvor e oração.">
+  <section class="hero escuro" aria-labelledby="titulo">
+    <div class="dentro">
+      <p class="tag">Rádio Oficial</p>
+      <h1 id="titulo">Casa de Oração do <em>Senhor Jesus Cristo</em></h1>
+      <figure class="verso">
+        <blockquote><p>“{igreja.versiculo}”</p></blockquote>
+        <figcaption>{igreja.referencia}</figcaption>
+      </figure>
+      <p class="lema">A voz da fé, para o seu coração.</p>
+      <RadioPlayer />
+    </div>
+    <Cruz class="hero-cruz" />
+  </section>
+
+  <section class="secao agenda" aria-labelledby="hoje">
+    <div>
+      <p class="etiqueta">Programação</p>
+      <h2 id="hoje">Hoje na <em>rádio</em></h2>
+      <p class="mais"><a href="/programacao/">Ver a semana completa</a> <span>· horários de Brasília</span></p>
+    </div>
+    <ProgramacaoHoje />
+  </section>
+
+  <section class="secao secao-alt dupla" aria-labelledby="cong">
+    <div>
+      <p class="etiqueta">Congregações</p>
+      <h2 id="cong">Encontre a Casa <em>perto de você</em></h2>
+      <p class="apoio">Veja as congregações por cidade.</p>
+      <a class="botao" href="/congregacoes/">Ver congregações</a>
+    </div>
+    <div class="arco" aria-hidden="true"><Cruz class="arco-cruz" /></div>
+  </section>
+
+  <section class="secao insta" aria-labelledby="redes">
+    <p class="etiqueta">Siga a Casa</p>
+    <h2 id="redes">Caminhe <em>conosco</em></h2>
+    <p class="apoio">Acompanhe as mensagens e novidades no Instagram.</p>
+    <a class="botao-insta" href={igreja.instagram} target="_blank" rel="noopener noreferrer" aria-label="Siga no Instagram (abre em nova aba)">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" /></svg>
+      Siga no Instagram
+    </a>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden; color: var(--cor-branco);
+    min-height: min(640px, calc(100svh - 80px)); display: flex; align-items: center;
+    padding: clamp(48px, 7vw, 88px) var(--margem);
+    background:
+      radial-gradient(circle at 75% 30%, rgba(var(--rgb-ouro-claro), .34), transparent 45%),
+      linear-gradient(160deg, var(--cor-noite) 0%, var(--cor-noite-2) 55%, var(--cor-sombra-quente) 100%);
+  }
+  .dentro { position: relative; z-index: 1; max-width: 680px; width: 100%; }
+  .dentro > :global(*) { animation: surgir .7s cubic-bezier(.2, .7, .2, 1) both; }
+  .dentro > :global(:nth-child(2)) { animation-delay: .08s; }
+  .dentro > :global(:nth-child(3)) { animation-delay: .16s; }
+  .dentro > :global(:nth-child(4)) { animation-delay: .22s; }
+  .dentro > :global(:nth-child(5)) { animation-delay: .28s; }
+  @keyframes surgir { from { opacity: 0; transform: translateY(14px); } }
+  .tag {
+    display: inline-block; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-ouro-claro);
+    border: 1px solid rgba(var(--rgb-ouro-claro), .45); padding: 5px 14px; border-radius: var(--raio-pill); margin-bottom: 22px;
+  }
+  h1 { font-size: clamp(42px, 6.2vw, 76px); line-height: 1.02; }
+  h1 em { display: block; color: var(--cor-ouro-claro); }
+  .verso { margin: 26px 0 8px; padding-left: 18px; border-left: 2px solid var(--cor-ouro-claro); }
+  .verso p { font-family: var(--fonte-titulo); font-style: italic; font-weight: 500; font-size: 23px; line-height: 1.3; }
+  figcaption { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--cor-ouro-claro); margin-top: 4px; }
+  .lema { color: var(--cor-texto-noite); margin: 14px 0 28px; }
+  .hero :global(.hero-cruz) {
+    position: absolute; right: var(--margem); bottom: -90px; width: min(330px, 55vw); height: 440px; color: rgba(255, 255, 255, .045);
+  }
+
+  .agenda { display: grid; grid-template-columns: minmax(280px, 1fr) 1.8fr; gap: 28px 56px; align-items: center; }
+  .agenda h2 { margin-bottom: 14px; }
+  .mais { font-weight: 500; }
+  .mais span { color: var(--cor-texto-suave); font-weight: 400; font-size: 14px; }
+  .apoio { color: var(--cor-texto-suave); margin: -12px 0 24px; }
+
+  .dupla { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
+  .arco {
+    justify-self: center; width: min(280px, 100%); aspect-ratio: 4 / 5; border-radius: 999px 999px 18px 18px;
+    display: grid; place-items: center; color: var(--cor-ouro-claro);
+    background: linear-gradient(170deg, var(--cor-noite-2), var(--cor-noite));
+    outline: 1px solid var(--cor-ouro); outline-offset: 10px;
+  }
+  .arco :global(.arco-cruz) { width: 64px; height: 86px; }
+
+  .insta { text-align: center; }
+  .botao-insta {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 26px; border-radius: var(--raio-pill);
+    background: linear-gradient(45deg, #a94e0d, #b81f33, #96136b); color: var(--cor-branco); text-decoration: none; font-weight: 500;
+  }
+  .botao-insta svg { width: 20px; height: 20px; }
+  @media (max-width: 900px) { .agenda { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .dupla { grid-template-columns: 1fr; }
+    .hero :global(.hero-cruz) { top: 28px; bottom: auto; right: 24px; width: 120px; height: 160px; }
+    .arco { width: 190px; }
+  }
+</style>

@@ -17,7 +17,7 @@ select throws_ok('select 1 from escala_participantes', '42501', null, 'anon não
 select throws_ok('select 1 from auditoria', '42501', null, 'anon não lê auditoria');
 select throws_ok($$ insert into avisos (titulo, texto, publico) values ('x','x',true) $$, '42501', null, 'anon não escreve aviso');
 select throws_ok($$ update config_site set valor = '"x"' $$, '42501', null, 'anon não altera o site');
-select throws_ok('select e_presbitero()', '42501', null, 'anon não executa funções internas');
+select throws_ok('select privado.e_presbitero()', '42501', null, 'anon não executa funções internas');
 
 select pg_temp.como('02');  -- pastor não é mídia
 select throws_ok($$ insert into radio_programas (titulo, dia_semana, hora_inicio) values ('x',1,'10:00') $$,
