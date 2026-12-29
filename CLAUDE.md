@@ -156,6 +156,11 @@ Dentro do `index.html`:
   área restrita, a ideia do dono é uma **porta** (ex.: porta desenhada no centro do arco).
 - O dono **não gostou da Proposta A** aplicada no site novo. Pediu para remodelar as
   cores com base nos sistemas e sites pesquisados (referências externas).
+- **Visual escolhido (dezembro de 2026):** tema **Claridade** (branco, azul #1F4FD8,
+  amarelo) no modo claro e **cores do tema Vigília** (quase preto, papel, laranja) no
+  modo noturno — **mesmo desenho e mesmas fontes nos dois modos, só as cores mudam**.
+  O site segue o modo do aparelho e tem botão sol/lua. Marca provisória: monograma "CO"
+  (trocar se a igreja tiver logotipo).
 
 ## Informações passadas pelo dono
 
