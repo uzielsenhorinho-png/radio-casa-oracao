@@ -177,6 +177,7 @@ Dentro do `index.html`:
   **guardar as atas** e permitir **enviar a digitalização** (foto/PDF da ata em papel).
   **Acesso às atas: somente o presbítero e a pessoa que escreveu a ata** (nem pastores,
   nem pastor de região, nem obreiros). Só o presbítero aprova; aprovada, fica travada.
+  Quem escreve a ata é o **secretário** (confirmado pelo dono).
 - **Hierarquia (a confirmar):** no topo o **presbítero**; abaixo dele, um **pastor
   responsável por uma região** (grupo de congregações). Regiões, sede, responsável por
   congregação e quem nomeia quem ainda não foram informados.
