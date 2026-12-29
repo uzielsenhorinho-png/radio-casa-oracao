@@ -68,24 +68,24 @@ const url = /^https?:\/\//i.test(bruto) ? bruto : '';
   }
   .tocar {
     width: 58px; height: 58px; border-radius: 50%; border: 0; flex-shrink: 0; cursor: pointer;
-    display: grid; place-items: center; background: var(--cor-ouro-claro); color: var(--cor-noite);
-    box-shadow: 0 0 0 7px rgba(var(--rgb-ouro-claro), .18); transition: transform .15s;
+    display: grid; place-items: center; background: var(--cor-marca-destaque); color: #17130a;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .14); transition: transform .15s;
   }
   .tocar:active:not(:disabled) { transform: scale(.95); }
-  .tocar:disabled { cursor: not-allowed; background: rgba(var(--rgb-ouro-claro), .45); box-shadow: none; }
+  .tocar:disabled { cursor: not-allowed; background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
   .tocar svg { width: 26px; height: 26px; }
   .ic-pausar, [data-estado='tocando'] .ic-tocar, [data-estado='carregando'] .ic-tocar { display: none; }
   [data-estado='tocando'] .ic-pausar, [data-estado='carregando'] .ic-pausar { display: block; }
   .texto { min-width: 0; line-height: 1.35; }
-  .rotulo { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: #ff9d8f; }
+  .rotulo { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: #ffd9d2; }
   .ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 7px; }
   .titulo { font-weight: 600; margin-top: 2px; }
-  .status { font-size: 13px; color: var(--cor-texto-noite); }
+  .status { font-size: 13px; color: var(--cor-marca-suave); }
   .barras { margin-left: auto; display: flex; align-items: flex-end; gap: 3px; height: 28px; }
-  .barras i { width: 3px; height: 30%; border-radius: 2px; background: rgba(var(--rgb-ouro-claro), .6); }
+  .barras i { width: 3px; height: 30%; border-radius: 2px; background: rgba(255, 255, 255, .4); }
   .barras i:nth-child(2n) { height: 65%; }
   .barras i:nth-child(3n + 1) { height: 45%; }
-  [data-estado='tocando'] .barras i { background: var(--cor-ouro-claro); animation: onda .9s ease-in-out infinite alternate; }
+  [data-estado='tocando'] .barras i { background: var(--cor-marca-destaque); animation: onda .9s ease-in-out infinite alternate; }
   [data-estado='tocando'] .barras i:nth-child(2n) { animation-delay: -.4s; }
   [data-estado='tocando'] .barras i:nth-child(3n) { animation-delay: -.7s; }
   @keyframes onda { from { height: 20%; } to { height: 100%; } }

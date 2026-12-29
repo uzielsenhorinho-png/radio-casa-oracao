@@ -23,12 +23,12 @@ import { igreja } from '../data/igreja';
 <style>
   .sobre { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: calc(1040px + var(--margem) * 2); margin: 0 auto; }
   .texto { display: grid; gap: 18px; }
-  .abre { font-family: var(--fonte-titulo); font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-noite); }
+  .abre { font-family: var(--fonte-titulo); font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-titulo); }
   figure {
-    background: var(--cor-creme-2); border-radius: 999px 999px var(--raio) var(--raio);
-    padding: 128px 40px 56px; text-align: center; outline: 1px solid var(--cor-ouro); outline-offset: 8px;
+    background: var(--cor-fundo-alt); border-radius: 999px 999px var(--raio) var(--raio);
+    padding: 128px 40px 56px; text-align: center; outline: 1px solid var(--cor-acento); outline-offset: 8px;
   }
-  blockquote p { font-family: var(--fonte-titulo); font-style: italic; font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-noite); }
-  figcaption { margin-top: 16px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-ouro-texto); font-weight: 600; }
+  blockquote p { font-family: var(--fonte-titulo); font-style: italic; font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-titulo); }
+  figcaption { margin-top: 16px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-link); font-weight: 600; }
   @media (max-width: 760px) { .sobre { grid-template-columns: 1fr; } }
 </style>

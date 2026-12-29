@@ -1,5 +1,4 @@
 ---
-import Cruz from './Cruz.astro';
 interface Props { etiqueta: string; titulo: string; destaque: string }
 const { etiqueta, titulo, destaque } = Astro.props;
 ---
@@ -7,21 +6,12 @@ const { etiqueta, titulo, destaque } = Astro.props;
   <p class="olho">{etiqueta}</p>
   <h1>{titulo} <em>{destaque}</em></h1>
   <p class="apoio"><slot /></p>
-  <Cruz class="fundo-cruz" />
 </div>
 
 <style>
-  .cabeca {
-    position: relative; overflow: hidden; color: var(--cor-branco); padding: 56px var(--margem) 64px;
-    background:
-      radial-gradient(circle at 80% 20%, rgba(var(--rgb-ouro-claro), .3), transparent 45%),
-      linear-gradient(160deg, var(--cor-noite) 0%, var(--cor-noite-2) 65%, var(--cor-sombra-quente) 100%);
-  }
-  .olho { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-ouro-claro); margin-bottom: 10px; }
-  h1 { font-size: clamp(40px, 5vw, 60px); position: relative; z-index: 1; }
-  h1 em { color: var(--cor-ouro-claro); }
-  .apoio { margin-top: 14px; max-width: 56ch; color: var(--cor-texto-noite); position: relative; z-index: 1; }
-  .cabeca :global(.fundo-cruz) {
-    position: absolute; right: var(--margem); bottom: -70px; width: 170px; height: 226px; color: rgba(255, 255, 255, .05);
-  }
+  .cabeca { color: var(--cor-marca-texto); padding: 48px var(--margem) 56px; background: var(--cor-marca); }
+  .olho { font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-marca-destaque); margin-bottom: 10px; }
+  h1 { font-size: clamp(38px, 5vw, 60px); }
+  h1 em { color: var(--cor-marca-destaque); }
+  .apoio { margin-top: 14px; max-width: 56ch; color: var(--cor-marca-suave); }
 </style>

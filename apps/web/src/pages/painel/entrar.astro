@@ -1,13 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Cruz from '../../components/Cruz.astro';
+import Porta from '../../components/Porta.astro';
 
 const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
 ---
 <Base titulo="Entrar no painel" descricao="Acesso restrito à liderança e aos obreiros." semIndexar>
   <div class="fundo">
     <div class="caixa">
-      <Cruz class="caixa-cruz" />
+      <div class="caixa-porta"><Porta class="porta-entrada" /></div>
+      <div class="caixa-form">
       <h1>Área restrita</h1>
       <p class="apoio">Acesso para a liderança e os obreiros.</p>
 
@@ -32,6 +33,7 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
         <p class="retorno" role="status"></p>
       </form>
       <noscript><p class="preparo">Ative o JavaScript para entrar.</p></noscript>
+      </div>
     </div>
   </div>
 </Base>
@@ -75,20 +77,24 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
 </script>
 
 <style>
-  .fundo {
-    min-height: 100%; display: grid; place-items: center; padding: clamp(32px, 7vw, 80px) 20px;
-    background: radial-gradient(circle at 50% 0, rgba(var(--rgb-ouro-claro), .28), transparent 55%), var(--cor-creme-2);
-  }
+  .fundo { flex: 1; display: grid; place-items: center; padding: clamp(24px, 6vw, 72px) 16px; background: var(--cor-fundo-alt); }
   .caixa {
-    width: min(440px, 100%); background: var(--cor-branco); text-align: center;
-    padding: 40px clamp(22px, 5vw, 40px); border-radius: 220px 220px var(--raio) var(--raio); box-shadow: 0 20px 60px rgba(var(--rgb-noite), .14);
-    border-top: 3px solid var(--cor-ouro);
+    width: min(440px, 100%); background: var(--cor-superficie); text-align: center; overflow: hidden;
+    border-radius: var(--raio); border: 1px solid var(--cor-borda); box-shadow: var(--sombra);
   }
-  .caixa :global(.caixa-cruz) { width: 30px; height: 40px; color: var(--cor-ouro); margin: 8px auto 12px; display: block; }
-  h1 { font-size: 36px; color: var(--cor-noite); }
-  .apoio { color: var(--cor-texto-suave); margin-bottom: 24px; }
-  .preparo { text-align: left; padding: 14px 16px; border-radius: 12px; background: #fdf0cf; border: 1px solid var(--cor-ouro); color: var(--cor-noite); margin-bottom: 22px; }
+  .caixa-porta { display: grid; place-items: end center; padding: 20px 20px 4px; background: var(--cor-marca); }
+  .caixa-porta :global(.porta-entrada) { display: block; width: 124px; height: auto; }
+  .caixa-form { padding: 28px clamp(20px, 5vw, 40px) 36px; align-self: center; }
+  .caixa-form h1 { font-size: clamp(28px, 7vw, 32px); color: var(--cor-titulo); white-space: nowrap; }
+  .apoio { color: var(--cor-texto-suave); margin: 6px 0 22px; }
+  .preparo { text-align: left; padding: 14px 16px; border-radius: 12px; background: #fdf0cf; border: 1px solid #a97c2f; color: #2b2410; margin-bottom: 22px; }
   fieldset { border: 0; display: grid; gap: 16px; text-align: left; min-width: 0; }
-  .retorno { margin-top: 14px; color: var(--cor-noite); }
+  .retorno { margin-top: 14px; color: var(--cor-titulo); }
   .retorno:empty { margin: 0; }
+  @media (min-width: 800px) {
+    .caixa { width: min(880px, 100%); display: grid; grid-template-columns: 1fr 1fr; }
+    .caixa-form { min-width: 0; }
+    .caixa-porta { place-items: center; padding: 40px; }
+    .caixa-porta :global(.porta-entrada) { width: 100%; max-width: 300px; }
+  }
 </style>

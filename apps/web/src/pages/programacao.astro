@@ -35,7 +35,7 @@ import { programasDoDia, semana } from '../data/programacao';
   ol { max-width: 880px; margin: 0 auto; }
   ol > li {
     display: grid; grid-template-columns: 180px 1fr; gap: 8px 24px; padding: 24px 0;
-    border-bottom: 1px solid #ddd0b8;
+    border-bottom: 1px solid var(--cor-borda);
   }
   ol > li:first-child { padding-top: 0; }
   ol > li:last-child { border-bottom: 0; }
@@ -43,10 +43,10 @@ import { programasDoDia, semana } from '../data/programacao';
   ul { display: grid; gap: 10px; }
   ul li {
     display: flex; align-items: center; gap: 20px; padding: 12px 20px;
-    background: var(--cor-branco); border: 1px solid var(--cor-creme-2); border-radius: 12px; box-shadow: var(--sombra);
+    background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: 12px; box-shadow: var(--sombra);
   }
-  time { font-family: var(--fonte-titulo); font-weight: 700; font-size: 26px; color: var(--cor-ouro); min-width: 62px; }
-  span { font-weight: 500; color: var(--cor-noite); }
+  time { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: 24px; color: var(--cor-acento); min-width: 62px; }
+  span { font-weight: 500; color: var(--cor-titulo); }
   .sem { color: var(--cor-texto-suave); align-self: center; }
   @media (max-width: 640px) { ol > li { grid-template-columns: 1fr; } }
 </style>

@@ -1,0 +1,64 @@
+/* Claridade — branco, azul-cobalto e amarelo-sol. Limpo, cara de sistema atual. */
+:root[data-tema='claridade'] {
+  --cor-fundo: #ffffff;
+  --cor-fundo-alt: #eef3fd;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1d2638;
+  --cor-texto-suave: #51607a;
+  --cor-titulo: #0f1c3f;
+  --cor-acento: #1f4fd8;
+  --cor-link: #1a44bd;
+  --cor-borda: #dbe4f5;
+  --cor-campo-borda: #6b7a99;
+
+  --cor-marca: #1f4fd8;
+  --cor-marca-2: #1a44bd;
+  --cor-marca-texto: #ffffff;
+  --cor-marca-suave: #e1e9ff;
+  --cor-marca-destaque: #ffd257;
+
+  --cor-botao: #1f4fd8;
+  --cor-botao-hover: #173da9;
+  --cor-botao-texto: #ffffff;
+
+  --porta-arco: #dce6fb;
+  --porta-pedra: #a9bdf0;
+  --porta-folha: #1f4fd8;
+  --porta-folha-2: #15348f;
+  --porta-luz: #ffd257;
+  --porta-macaneta: #ffd257;
+
+  --fonte-titulo: 'Sora', 'Segoe UI', sans-serif;
+  --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
+  --peso-titulo: 700;
+
+  --raio: 14px;
+  --raio-botao: 12px;
+  --sombra: 0 1px 2px rgba(15, 28, 63, .06), 0 10px 30px rgba(15, 28, 63, .07);
+}
+
+:root[data-tema='claridade'] h1,
+:root[data-tema='claridade'] h2 { letter-spacing: -.035em; }
+:root[data-tema='claridade'] h1 em,
+:root[data-tema='claridade'] h2 em,
+:root[data-tema='claridade'] .verso p { font-style: normal; }
+:root[data-tema='claridade'] h1 { font-size: clamp(36px, 4.6vw, 60px); }
+:root[data-tema='claridade'] .verso p { font-size: 19px; }
+
+/* cabeçalho e rodapé claros */
+:root[data-tema='claridade'] .topo {
+  background: var(--cor-fundo); color: var(--cor-titulo); border-bottom: 1px solid var(--cor-borda);
+}
+:root[data-tema='claridade'] .topo nav a { color: var(--cor-texto); }
+:root[data-tema='claridade'] .topo nav a[aria-current='page'] { color: var(--cor-link); border-bottom-color: var(--cor-link); }
+:root[data-tema='claridade'] .topo .selo { background: var(--cor-marca); color: #fff; }
+:root[data-tema='claridade'] .topo .entrar { color: var(--cor-link); border-color: var(--cor-borda); }
+:root[data-tema='claridade'] .topo :focus-visible { outline-color: var(--cor-link); }
+:root[data-tema='claridade'] .rodape { background: var(--cor-titulo); }
+
+/* capa em bloco arredondado sobre fundo claro */
+:root[data-tema='claridade'] .hero { margin: 16px clamp(10px, 2vw, 28px) 0; border-radius: 28px; background: var(--cor-marca); width: auto; }
+:root[data-tema='claridade'] .hero-arte { background: #fff; border-radius: 28px; padding: 36px 36px 24px; rotate: 2deg; }
+:root[data-tema='claridade'] .tag { border: 0; background: var(--cor-marca-destaque); color: var(--cor-titulo); font-weight: 600; }
+:root[data-tema='claridade'] .cartao { border-width: 1px; }
+:root[data-tema='claridade'] .caixa-form h1 { font-size: 28px; }

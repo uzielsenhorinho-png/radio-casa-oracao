@@ -1,5 +1,5 @@
 ---
-import Cruz from './Cruz.astro';
+import Marca from './Marca.astro';
 
 const links = [
   { href: '/', texto: 'Início' },
@@ -11,8 +11,12 @@ const atual = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <header class="topo escuro">
   <a class="marca" href="/">
-    <span class="selo"><Cruz class="selo-cruz" /></span>
+    <Marca />
     <span class="marca-nome">Casa de Oração do<br />Senhor Jesus Cristo</span>
+  </a>
+  <a class="entrar" href="/painel/entrar/" aria-current={atual === '/painel/entrar/' ? 'page' : undefined}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
+    Entrar
   </a>
   <nav aria-label="Principal">
     <ul>
@@ -25,27 +29,30 @@ const atual = Astro.url.pathname.replace(/\/?$/, '/');
 
 <style>
   .topo {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px;
-    padding: 18px var(--margem); background: var(--cor-noite); color: var(--cor-branco);
-    border-bottom: 1px solid rgba(var(--rgb-ouro-claro), .22);
+    display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: 'marca nav entrar';
+    align-items: center; gap: 12px 32px; padding: 14px var(--margem);
+    background: var(--cor-marca); color: var(--cor-marca-texto);
   }
-  .marca { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-  .selo {
-    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--cor-ouro-claro);
-    display: grid; place-items: center; color: var(--cor-ouro-claro); flex-shrink: 0;
-  }
-  .selo :global(.selo-cruz) { width: 16px; height: 21px; }
-  .marca-nome { font-family: var(--fonte-titulo); font-weight: 700; font-size: 19px; line-height: 1.1; }
-  ul { display: flex; flex-wrap: wrap; list-style: none; gap: 0 28px; }
+  .marca { grid-area: marca; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .marca-nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: 16px; line-height: 1.2; letter-spacing: -.01em; }
+  nav { grid-area: nav; }
+  ul { display: flex; flex-wrap: wrap; list-style: none; gap: 0 26px; }
   nav a {
-    display: inline-block; padding: 10px 0; color: var(--cor-branco); text-decoration: none;
-    font-size: 14px; letter-spacing: .4px; border-bottom: 2px solid transparent;
+    display: inline-block; padding: 11px 0 9px; color: var(--cor-marca-texto); text-decoration: none;
+    font-size: 15px; font-weight: 500; border-bottom: 2px solid transparent;
   }
-  nav a:hover { border-bottom-color: rgba(var(--rgb-ouro-claro), .5); }
-  nav a[aria-current='page'] { border-bottom-color: var(--cor-ouro-claro); color: var(--cor-ouro-claro); }
-  @media (max-width: 640px) {
-    nav { width: 100%; }
+  nav a:hover { border-bottom-color: currentColor; }
+  nav a[aria-current='page'] { border-bottom-color: var(--cor-marca-destaque); color: var(--cor-marca-destaque); }
+  .entrar {
+    grid-area: entrar; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, .3); border-radius: var(--raio-botao);
+    color: inherit; text-decoration: none; font-weight: 600; font-size: 14px;
+  }
+  .entrar svg { width: 20px; height: 20px; }
+  @media (max-width: 960px) {
+    .topo { grid-template-columns: 1fr auto; grid-template-areas: 'marca entrar' 'nav nav'; }
     ul { justify-content: space-between; gap: 0 8px; }
-    nav a { font-size: 13.5px; letter-spacing: 0; }
+    nav a { font-size: 14px; }
   }
+  @media (max-width: 420px) { .marca-nome { font-size: 13.5px; } .entrar { padding: 0 10px; } }
 </style>

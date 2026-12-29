@@ -1,0 +1,67 @@
+/* Vigília — quase preto, papel e laranja-brasa. Forte, noturno, voz de rádio. */
+:root[data-tema='vigilia'] {
+  color-scheme: dark;
+  --cor-fundo: #0e0f12;
+  --cor-fundo-alt: #16181d;
+  --cor-superficie: #1d2026;
+  --cor-texto: #eeece6;
+  --cor-texto-suave: #aeb0b8;
+  --cor-titulo: #f7f4ec;
+  --cor-acento: #ff8a3d;
+  --cor-link: #ffa266;
+  --cor-borda: #30343d;
+  --cor-campo-borda: #7b808c;
+
+  --cor-marca: #0e0f12;
+  --cor-marca-2: #1d2026;
+  --cor-marca-texto: #f7f4ec;
+  --cor-marca-suave: #b9bbc3;
+  --cor-marca-destaque: #ff8a3d;
+
+  --cor-botao: #ff8a3d;
+  --cor-botao-hover: #ffa266;
+  --cor-botao-texto: #17100b;
+
+  --porta-arco: #23262e;
+  --porta-pedra: #3a3f4a;
+  --porta-folha: #3a3f4a;
+  --porta-folha-2: #2a2e37;
+  --porta-luz: #ff8a3d;
+  --porta-macaneta: #f7f4ec;
+
+  --fonte-titulo: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
+  --peso-titulo: 800;
+
+  --raio: 6px;
+  --raio-botao: 4px;
+  --sombra: none;
+}
+
+:root[data-tema='vigilia'] h1,
+:root[data-tema='vigilia'] h2 { text-transform: uppercase; letter-spacing: -.02em; line-height: .96; }
+:root[data-tema='vigilia'] h1 em,
+:root[data-tema='vigilia'] h2 em { font-style: normal; font-weight: 800; }
+:root[data-tema='vigilia'] h1 { font-size: clamp(42px, 6.4vw, 88px); }
+:root[data-tema='vigilia'] .verso p { font-style: normal; font-weight: 600; }
+:root[data-tema='vigilia'] .topo { border-bottom: 1px solid var(--cor-borda); }
+:root[data-tema='vigilia'] .topo .selo { border-radius: 4px; }
+:root[data-tema='vigilia'] .rodape { border-top: 4px solid var(--cor-acento); }
+
+/* capa: tipografia grande, faixa de brasa, sem ilustração */
+:root[data-tema='vigilia'] .hero {
+  border-bottom: 4px solid var(--cor-acento);
+  background: radial-gradient(ellipse at 85% 100%, rgba(255, 138, 61, .28), transparent 55%), var(--cor-marca);
+}
+:root[data-tema='vigilia'] .hero-grade { grid-template-columns: 1fr; }
+:root[data-tema='vigilia'] .hero-arte { display: none; }
+:root[data-tema='vigilia'] .dentro { max-width: 1100px; }
+:root[data-tema='vigilia'] .tag { border-radius: 2px; background: var(--cor-acento); color: var(--cor-botao-texto); border: 0; font-weight: 600; }
+:root[data-tema='vigilia'] .player { border-radius: 6px; }
+:root[data-tema='vigilia'] .player .tocar { border-radius: 4px; }
+:root[data-tema='vigilia'] li.proximo { background: var(--cor-acento); border-color: var(--cor-acento); }
+:root[data-tema='vigilia'] li.proximo time,
+:root[data-tema='vigilia'] li.proximo h3 { color: var(--cor-botao-texto); }
+:root[data-tema='vigilia'] li.proximo .selo { background: var(--cor-botao-texto); color: var(--cor-fundo-alt); filter: none; }
+:root[data-tema='vigilia'] .caixa-porta { background: #16181d; }
+:root[data-tema='vigilia'] .caixa-form h1 { font-size: 28px; }

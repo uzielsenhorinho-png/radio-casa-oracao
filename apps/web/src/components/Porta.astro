@@ -1,0 +1,18 @@
+---
+/** Porta entreaberta dentro de um arco: a "entrada" do sistema. Cores vêm do tema. */
+interface Props { class?: string }
+const { class: classe } = Astro.props;
+---
+<svg class={classe} viewBox="0 0 240 280" aria-hidden="true" focusable="false">
+  <path fill="var(--porta-pedra)" d="M30 254V110a90 90 0 0 1 180 0v144z" />
+  <path fill="var(--porta-arco)" d="M42 254V110a78 78 0 0 1 156 0v144z" />
+  <path fill="var(--porta-luz)" d="M62 254V112a58 58 0 0 1 116 0v142z" />
+  <path fill="var(--porta-folha)" d="M62 254V112c0-30 30-55 70-58l4 1v213z" />
+  <g fill="none" stroke="var(--porta-folha-2)" stroke-width="5" stroke-linejoin="round">
+    <path d="M77 147v-32c2-18 18-33 43-39v72z" />
+    <path d="M77 164l43 2v72l-43-8z" />
+  </g>
+  <circle cx="126" cy="164" r="5" fill="var(--porta-macaneta)" />
+  <path fill="var(--porta-luz)" opacity=".55" d="M136 254h42l34 22H136v-8z" />
+  <path fill="var(--porta-pedra)" d="M20 254h116v8H20zM178 254h42v8h-37z" />
+</svg>

@@ -1,0 +1,44 @@
+/* Oliveira — verde-mata, pedra clara, barro e ocre. Acolhedor, de casa. */
+:root[data-tema='oliveira'] {
+  --cor-fundo: #f3f3ea;
+  --cor-fundo-alt: #e5e8d9;
+  --cor-superficie: #ffffff;
+  --cor-texto: #24301f;
+  --cor-texto-suave: #52604a;
+  --cor-titulo: #1f3a2e;
+  --cor-acento: #a8461f;          /* números, itálicos */
+  --cor-link: #8f3a17;
+  --cor-borda: #d3d8c3;
+  --cor-campo-borda: #74806a;
+
+  --cor-marca: #1f3a2e;           /* cabeçalho, rodapé, capas */
+  --cor-marca-2: #2e5140;
+  --cor-marca-texto: #f6f5ea;
+  --cor-marca-suave: #c5d3c2;
+  --cor-marca-destaque: #f0bc5e;
+
+  --cor-botao: #a8461f;
+  --cor-botao-hover: #8a3717;
+  --cor-botao-texto: #ffffff;
+
+  --porta-arco: #e5e8d9;
+  --porta-pedra: #b9c2a6;
+  --porta-folha: #a8461f;
+  --porta-folha-2: #7f3315;
+  --porta-luz: #ffe2a3;
+  --porta-macaneta: #f0bc5e;
+
+  --fonte-titulo: 'Fraunces', Georgia, serif;
+  --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
+  --peso-titulo: 600;
+
+  --raio: 20px;
+  --raio-botao: 999px;
+  --sombra: 0 8px 28px rgba(31, 58, 46, .08);
+}
+
+:root[data-tema='oliveira'] .hero { background: var(--cor-marca); }
+:root[data-tema='oliveira'] .hero-arte {
+  background: var(--cor-marca-2); border-radius: 999px 999px 24px 24px; padding: 40px 28px 20px;
+}
+:root[data-tema='oliveira'] .secao-alt { border-radius: 48px 48px 0 0; }
