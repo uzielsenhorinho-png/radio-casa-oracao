@@ -92,7 +92,7 @@ select is_empty($$ select 1 from pessoa_cargos $$, 'pastor de outra congregaçã
 select pg_temp.como('04');
 select is(meu_acesso(), jsonb_build_object(
     'nome', 'Pessoa 04', 'ativo', true, 'e_presbitero', false,
-    'aal', 'aal1', 'precisa_2_etapas', false,
+    'aal', 'aal1', 'precisa_2_etapas', false, 'exige_2_etapas', true,
     'congregacoes', '[{"congregacao_id":"a0000000-0000-0000-0000-000000000000","congregacao_nome":"Congregação A","papel":"obreiro"}]'::jsonb,
     'regioes', '[]'::jsonb,
     'cargos', (select jsonb_build_array(jsonb_build_object('cargo_id', id, 'cargo_nome', nome,

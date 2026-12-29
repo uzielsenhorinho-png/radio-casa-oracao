@@ -63,21 +63,21 @@ Deno.serve(async (req) => {
     const { data: sessao, error: erroSessao } = await chamador.auth.getUser(token);
     if (erroSessao || !sessao.user) return responder(401, { erro: "Faça login." });
 
-    // Convidar exige a verificação em 2 etapas concluída nesta sessão (aal2).
+    const { data: acesso, error: erroAcesso } = await chamador.rpc("meu_acesso");
+    if (erroAcesso) throw erroAcesso;
+    if (acesso?.ativo !== true || acesso?.e_presbitero !== true) {
+      return responder(403, { erro: "Sem permissão." });
+    }
+
+    // Com a exigência das 2 etapas ligada (meu_acesso), a sessão tem de ser aal2.
     // O token já foi validado acima por getUser; aqui só lemos o nível dele.
     let nivel = "";
     try {
       const carga = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
       nivel = JSON.parse(atob(carga.padEnd(Math.ceil(carga.length / 4) * 4, "="))).aal ?? "";
     } catch { /* token malformado: nível fica vazio */ }
-    if (nivel !== "aal2") {
+    if (acesso.precisa_2_etapas === true && nivel !== "aal2") {
       return responder(403, { erro: "Confirme o código de verificação em 2 etapas para convidar." });
-    }
-
-    const { data: acesso, error: erroAcesso } = await chamador.rpc("meu_acesso");
-    if (erroAcesso) throw erroAcesso;
-    if (acesso?.ativo !== true || acesso?.e_presbitero !== true) {
-      return responder(403, { erro: "Sem permissão." });
     }
 
     const convite = lerConvite(await req.json().catch(() => null));

@@ -1,7 +1,7 @@
 /** Tela de entrada: login, esqueci a senha, criar senha (convite/recuperação) e 2 etapas. */
 import { caminho } from '../lib/caminho';
 import { configurado, supabase } from './supabase';
-import { carregarAcesso, exigeDuasEtapas } from './acesso';
+import { carregarAcesso } from './acesso';
 import { mensagem } from './erros';
 
 const PENDENTE = 'criar-senha';
@@ -49,12 +49,15 @@ export function iniciarEntrada() {
     const nivel = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (nivel.error) throw nivel.error;
     const aal2 = nivel.data.currentLevel === 'aal2';
-    if (!aal2 && nivel.data.nextLevel === 'aal2') return pedirCodigo();
+    const temFator = nivel.data.nextLevel === 'aal2';
 
-    if (sessionStorage.getItem(PENDENTE)) return mostrar('nova-senha');
+    if (sessionStorage.getItem(PENDENTE)) {
+      // O Supabase só troca a senha de quem tem fator depois do código, mesmo com a exigência desligada.
+      return !aal2 && temFator ? pedirCodigo() : mostrar('nova-senha');
+    }
 
     const acesso = await carregarAcesso(s.session.user.id);
-    if (!aal2 && exigeDuasEtapas(acesso)) return cadastrarFator();
+    if (!aal2 && acesso.precisa_2_etapas) return temFator ? pedirCodigo() : cadastrarFator();
     location.replace(caminho('/painel/'));
   }
 

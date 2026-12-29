@@ -37,6 +37,9 @@ insert into public.radio_programas (titulo, dia_semana, hora_inicio, ativo) valu
   ('No ar', 1, '08:00', true), ('Rascunho', 2, '08:00', false);
 insert into public.config_site (chave, valor) values ('cor', '"azul"');
 
+-- Os testes provam o isolamento com a exigência das 2 etapas LIGADA (a 10 testa desligada).
+update privado.configuracoes set valor = 'true' where chave = 'exigir_2_etapas';
+
 -- Atalho: passar a agir como a pessoa NN (somente dentro da transação do teste).
 -- nivel: 'aal1' = só senha; 'aal2' = passou pela verificação em 2 etapas.
 create function pg_temp.como(n text, nivel text default 'aal1') returns void language sql as $$

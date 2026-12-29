@@ -152,6 +152,10 @@ Dentro do `index.html`:
   redefine no painel do Supabase. As migrações são aplicadas pela API de gestão do
   Supabase com a credencial salva no ambiente (nunca no git).
 - Plano grátis "dorme" após ~7 dias sem uso: o dono disse que depois cuida do plano.
+- **Verificação em 2 etapas DESLIGADA temporariamente** (pedido do dono, fase de testes,
+  dez/2026). Chave no banco: `privado.configuracoes` (`exigir_2_etapas` = false). Para
+  **religar antes de qualquer dado real**: `update privado.configuracoes set valor='true'
+  where chave='exigir_2_etapas';` (o painel e o convite passam a exigir de novo sozinhos).
 - **Conta de TESTE** (criada a pedido do dono, dez/2026): `presbitero.teste@example.com`,
   perfil "Presbítero (TESTE)", presbítero da Sede — Alvorada. Senha informada só ao dono
   no chat (não guardada no projeto). **Apagar antes do uso real** (Authentication > Users

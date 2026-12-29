@@ -40,7 +40,7 @@ select is_empty($$ update perfis set ativo = false where id = '00000000-0000-000
   'presbítero aal1 não desativa ninguém');
 select is_empty($$ update config_site set valor = '"x"' returning 1 $$, 'presbítero aal1 não altera o site');
 select is(meu_acesso() - 'congregacoes' - 'regioes' - 'cargos',
-  '{"nome":"Pessoa 01","ativo":true,"aal":"aal1","precisa_2_etapas":true,"e_presbitero":true}'::jsonb,
+  '{"nome":"Pessoa 01","ativo":true,"aal":"aal1","precisa_2_etapas":true,"exige_2_etapas":true,"e_presbitero":true}'::jsonb,
   'meu_acesso: presbítero aal1 é reconhecido e precisa de 2 etapas');
 
 -- Token sem o claim "aal" vale como só senha

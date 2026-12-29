@@ -18,6 +18,8 @@ export interface Acesso {
   id: string;
   nome: string;
   e_presbitero: boolean;
+  /** O código é exigido desta pessoa (falso com a chave geral desligada no banco). */
+  precisa_2_etapas: boolean;
   vinculos: { congregacao_id: string; congregacao_nome: string; papel: Papel }[];
   regioes: { regiao_id: string; regiao_nome: string }[];
   cargos: unknown[];
@@ -41,15 +43,12 @@ export async function carregarAcesso(id: string): Promise<Acesso> {
     id,
     nome: bruto?.nome ?? '',
     e_presbitero: bruto?.e_presbitero === true,
+    precisa_2_etapas: bruto?.precisa_2_etapas === true,
     vinculos: bruto?.congregacoes ?? [],
     regioes: bruto?.regioes ?? [],
     cargos: bruto?.cargos ?? [],
   };
 }
-
-/** Presbítero e pastores precisam da verificação em 2 etapas. */
-export const exigeDuasEtapas = (a: Acesso) =>
-  a.e_presbitero || a.regioes.length > 0 || a.vinculos.some((v) => v.papel === 'pastor');
 
 const gerencia = (p: Papel) => p === 'pastor' || p === 'secretario';
 

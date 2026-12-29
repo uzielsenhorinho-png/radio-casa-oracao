@@ -12,9 +12,10 @@
 | `migrations/20261229000500_cargos_por_congregacao.sql` | Cada congregação passa a ter a própria lista de cargos, a partir de modelos. |
 | `functions/convidar-pessoa/` | Edge Function de convite (só presbítero). |
 | `migrations/20261229000600_atas_autor_secretario.sql` | O autor da ata só mantém o acesso enquanto for secretário da congregação. |
+| `migrations/20261229000700_chave_2_etapas.sql` | Chave geral que liga/desliga a exigência das 2 etapas (hoje **desligada**). |
 | `tests/_stub_supabase.sql` | Imitação mínima do Supabase para testar localmente. **Nunca aplicar no projeto real.** |
 | `tests/_dados.sql` | Pessoas e congregações fictícias dos testes. |
-| `tests/01..09_*.sql` | Testes pgTAP que provam o isolamento. |
+| `tests/01..10_*.sql` | Testes pgTAP que provam o isolamento. |
 | `tests/rodar.sh` | Cria um Postgres descartável, aplica tudo e roda os testes. |
 
 Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/tests/rodar.sh`.
@@ -34,13 +35,21 @@ Tesoureiro e líder já existem como funções, mas ainda não têm poder extra.
 
 ## Verificação em 2 etapas (exigida pelo banco)
 
-O login só com senha é `aal1`; depois do código do aplicativo, `aal2`. Sem `aal2`:
+**Hoje está DESLIGADA** (decisão temporária do dono, fase de testes): presbítero e pastores administram só com a senha. **Religar antes do uso real**, no SQL Editor:
+
+```sql
+update privado.configuracoes set valor='true' where chave='exigir_2_etapas';
+```
+
+Vale na hora, sem publicar nada de novo (quem estiver no painel só com senha passa a ser pedido o código). Para desligar, o mesmo comando com `'false'`. Só o dono do banco lê ou altera `privado.configuracoes`; sem a linha, a exigência vale. Ao trocar a senha, o Supabase continua pedindo o código de quem já tem o aplicativo cadastrado.
+
+Com a chave **ligada**, o login só com senha é `aal1`; depois do código do aplicativo, `aal2`. Sem `aal2`:
 
 - **Presbítero, pastor e pastor de região** não exercem poder administrativo (escrever ou ler dados administrativos, aprovar atas, ler a auditoria, criar vínculos, gerenciar regiões, cargos e congregações, mexer em escalas de outros). Vale também para o que viria de outra função acumulada (secretário ou mídia), em qualquer congregação.
 - **Secretário e mídia** que não são presbítero nem pastor **não precisam** de 2 etapas, para não travar quem só tem senha. A senha é a única proteção dessas contas.
 - **O que é da própria pessoa** continua funcionando: ler os avisos e escalas destinados a ela, confirmar a própria escala, `meu_acesso()`, e o autor ler, editar e anexar na própria ata não aprovada (enquanto for secretário da congregação dela). Como membro, também lê congregações e cultos da sua congregação.
 
-No código: `privado.sessao_forte()`, `privado.precisa_2_etapas()` e `privado.sessao_suficiente()`. Ao criar regra nova: poder de presbítero usa `privado.e_presbitero()` (já exige `aal2`); de gestor, `privado.administra()`; qualquer outra concessão por papel precisa de `privado.sessao_suficiente()`. `privado.tem_papel*` sozinhas **não** olham o `aal`.
+No código: `privado.exige_2_etapas()` (a chave), `privado.sessao_forte()` (verdadeiro também com a chave desligada), `privado.precisa_2_etapas()` e `privado.sessao_suficiente()`. Ao criar regra nova: poder de presbítero usa `privado.e_presbitero()` (já exige `aal2`); de gestor, `privado.administra()`; qualquer outra concessão por papel precisa de `privado.sessao_suficiente()`. `privado.tem_papel*` sozinhas **não** olham o `aal`.
 
 ## Tabelas novas
 
@@ -53,7 +62,7 @@ No código: `privado.sessao_forte()`, `privado.precisa_2_etapas()` e `privado.se
 | `cargos` (`congregacao_id` obrigatório) | membros e quem administra a congregação | quem administra a congregação |
 | `pessoa_cargos` | a própria pessoa e quem administra a congregação | quem administra a congregação |
 
-`public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `aal` (nível da sessão), `precisa_2_etapas`, `e_presbitero` (diz quem a pessoa é, mesmo em `aal1`), `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.
+`public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `aal` (nível da sessão), `precisa_2_etapas` (falso com a chave desligada), `exige_2_etapas` (a chave geral), `e_presbitero` (diz quem a pessoa é, mesmo em `aal1`), `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.
 
 ## Atas de reunião
 
@@ -81,7 +90,7 @@ Função de convite: `supabase functions deploy convidar-pessoa` (ver `functions
 
 1. Criar o projeto em supabase.com.
 2. No computador, com a Supabase CLI: `supabase init` (só na primeira vez), `supabase login`, `supabase link --project-ref <id-do-projeto>`, `supabase db push`.
-3. No painel, em Authentication: desligar o cadastro aberto (as pessoas entram por convite) e exigir senha forte; ligar a verificação em duas etapas (TOTP); sem ela, presbítero e pastores não conseguem administrar nada.
+3. No painel, em Authentication: desligar o cadastro aberto (as pessoas entram por convite) e exigir senha forte; ligar a verificação em duas etapas (TOTP); com a chave das 2 etapas ligada, sem ela presbítero e pastores não conseguem administrar nada.
 4. Criar o primeiro presbítero: convidar o usuário pelo painel e, no SQL Editor, rodar (trocando os valores):
 
 ```sql

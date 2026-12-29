@@ -1,0 +1,1 @@
+import{t}from"./iniciar.C69v2p6R.js";import{n as e}from"./escalas.Bb1nS145.js";t(`escalas`,e);

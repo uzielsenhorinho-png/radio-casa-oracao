@@ -1,7 +1,7 @@
 /** Proteção e montagem comum das páginas do painel. */
 import { caminho } from '../lib/caminho';
 import { supabase, configurado } from './supabase';
-import { carregarAcesso, exigeDuasEtapas, type Acesso } from './acesso';
+import { carregarAcesso, type Acesso } from './acesso';
 import { TELAS, icone } from './menu';
 import { mensagem, sessaoVencida } from './erros';
 import { h, vazio } from './dom';
@@ -29,10 +29,9 @@ export async function iniciar(id: string, desenhar: Desenhar) {
 
     const nivel = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (nivel.error) throw nivel.error;
-    if (nivel.data.nextLevel === 'aal2' && nivel.data.currentLevel !== 'aal2') return paraEntrar();
 
     const acesso = await carregarAcesso(s.session.user.id);
-    if (exigeDuasEtapas(acesso) && nivel.data.currentLevel !== 'aal2') return paraEntrar();
+    if (acesso.precisa_2_etapas && nivel.data.currentLevel !== 'aal2') return paraEntrar();
 
     let saindo = false;
     sb.auth.onAuthStateChange((evento) => {
