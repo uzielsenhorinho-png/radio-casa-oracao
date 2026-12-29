@@ -173,6 +173,12 @@ Dentro do `index.html`:
 - **Ministérios:** a igreja **não** tem células, EBD nem ministério infantil com
   controle de entrada/saída (não criar esses módulos por enquanto).
 - **Rádio:** ainda **não transmite**; será preciso escolher um serviço de transmissão.
+- **Hierarquia (a confirmar):** no topo o **presbítero**; abaixo dele, um **pastor
+  responsável por uma região** (grupo de congregações). Regiões, sede, responsável por
+  congregação e quem nomeia quem ainda não foram informados.
+- **Cargos/funções citados (lista incompleta — o dono não lembrou do resto):**
+  portaria, ministro de louvor, conselheira, tesouraria. Por isso as funções devem
+  ser uma **lista editável no sistema** (o presbítero cadastra novas), e não fixa no código.
 
 - Instagram da Casa de Oração: https://www.instagram.com/casadeoracaodosenhorjesuscrist
   (ainda não está colocado no site).
