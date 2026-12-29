@@ -1,0 +1,10 @@
+---
+import Painel from '../../layouts/Painel.astro';
+---
+<Painel titulo="Cargos" />
+
+<script>
+  import { iniciar } from '../../painel/iniciar';
+  import { cargos } from '../../painel/telas/cargos';
+  void iniciar('cargos', cargos);
+</script>

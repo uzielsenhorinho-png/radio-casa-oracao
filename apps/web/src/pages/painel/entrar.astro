@@ -9,8 +9,8 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
     <div class="caixa">
       <div class="caixa-porta"><Porta class="porta-entrada" /></div>
       <div class="caixa-form">
-      <h1>Área restrita</h1>
-      <p class="apoio">Acesso para a liderança e os obreiros.</p>
+      <h1 id="titulo" tabindex="-1">Área restrita</h1>
+      <p class="apoio" id="apoio">Acesso para a liderança e os obreiros.</p>
 
       {!configurado && (
         <p class="preparo" id="preparo">
@@ -18,7 +18,9 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
         </p>
       )}
 
-      <form id="entrar" method="post" data-configurado={String(configurado)} aria-describedby={configurado ? undefined : 'preparo'}>
+      <p class="preparo" id="aviso" role="status" hidden></p>
+
+      <form id="entrar" method="post" aria-describedby={configurado ? undefined : 'preparo'}>
         <fieldset disabled>
           <div class="campo">
             <label for="email">E-mail</label>
@@ -29,9 +31,59 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
             <input id="senha" name="senha" type="password" autocomplete="current-password" required />
           </div>
           <button class="botao" type="submit">Entrar</button>
+          <button class="link" type="button" data-ir="esqueci">Esqueci a senha</button>
         </fieldset>
-        <p class="retorno" role="status"></p>
       </form>
+
+      <form id="esqueci" method="post" hidden>
+        <fieldset>
+          <div class="campo">
+            <label for="email-esqueci">E-mail</label>
+            <input id="email-esqueci" name="email" type="email" autocomplete="username" required />
+          </div>
+          <button class="botao" type="submit">Enviar link</button>
+          <button class="link" type="button" data-ir="entrar">Voltar</button>
+        </fieldset>
+      </form>
+
+      <form id="nova-senha" method="post" hidden>
+        <fieldset>
+          <div class="campo">
+            <label for="nova">Nova senha (10 caracteres ou mais)</label>
+            <input id="nova" name="nova" type="password" autocomplete="new-password" minlength="10" required />
+          </div>
+          <div class="campo">
+            <label for="repetida">Repita a senha</label>
+            <input id="repetida" name="repetida" type="password" autocomplete="new-password" minlength="10" required />
+          </div>
+          <button class="botao" type="submit">Salvar senha</button>
+        </fieldset>
+      </form>
+
+      <form id="codigo" method="post" hidden>
+        <fieldset>
+          <div id="cadastro" hidden>
+            <ol>
+              <li>Instale um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro).</li>
+              <li>No aplicativo, toque em adicionar e leia o código abaixo.</li>
+              <li>Digite os 6 números que aparecerem.</li>
+            </ol>
+            <img id="qr" alt="Código QR para o aplicativo autenticador" width="200" height="200" />
+            <details>
+              <summary>Não consigo ler o código</summary>
+              <p>Digite esta chave no aplicativo: <code id="chave-manual"></code></p>
+            </details>
+          </div>
+          <div class="campo">
+            <label for="digitos">Código de 6 números</label>
+            <input id="digitos" name="digitos" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+          </div>
+          <button class="botao" type="submit">Confirmar</button>
+          <button class="link" type="button" data-cancelar>Sair desta conta</button>
+        </fieldset>
+      </form>
+
+      <p class="retorno" id="retorno" role="status"></p>
       <noscript><p class="preparo">Ative o JavaScript para entrar.</p></noscript>
       </div>
     </div>
@@ -39,41 +91,8 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
 </Base>
 
 <script>
-  const form = document.querySelector<HTMLFormElement>('#entrar');
-  const campos = form?.querySelector('fieldset');
-  const retorno = form?.querySelector<HTMLElement>('.retorno');
-  const url = import.meta.env.PUBLIC_SUPABASE_URL;
-  const chave = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
-
-  // Sem as variáveis de ambiente, nada é carregado nem conectado.
-  if (form && campos && retorno && url && chave) {
-    campos.disabled = false;
-    form.addEventListener('submit', async (evento) => {
-      evento.preventDefault();
-      const dados = new FormData(form);
-      campos.disabled = true;
-      retorno.textContent = 'Entrando…';
-      try {
-        const { createClient } = await import('@supabase/supabase-js');
-        // Ainda não há painel: a sessão não é guardada no aparelho.
-        const supabase = createClient(url, chave, { auth: { persistSession: false } });
-        const { error } = await supabase.auth.signInWithPassword({
-          email: String(dados.get('email')),
-          password: String(dados.get('senha')),
-        });
-        if (error) {
-          retorno.textContent = 'Não foi possível entrar. Confira o e-mail e a senha.';
-          campos.disabled = false;
-          return;
-        }
-        form.reset();
-        retorno.textContent = 'Acesso confirmado. O painel ainda está em construção.';
-      } catch {
-        retorno.textContent = 'Falha de conexão. Tente novamente.';
-        campos.disabled = false;
-      }
-    });
-  }
+  import { iniciarEntrada } from '../../painel/entrada';
+  iniciarEntrada();
 </script>
 
 <style>
@@ -85,10 +104,17 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
   .caixa-porta { display: grid; place-items: end center; padding: 20px 20px 4px; background: var(--cor-marca); }
   .caixa-porta :global(.porta-entrada) { display: block; width: 124px; height: auto; }
   .caixa-form { padding: 28px clamp(20px, 5vw, 40px) 36px; align-self: center; }
-  .caixa-form h1 { font-size: clamp(28px, 7vw, 32px); color: var(--cor-titulo); white-space: nowrap; }
+  .caixa-form h1 { font-size: clamp(28px, 7vw, 32px); color: var(--cor-titulo); }
   .apoio { color: var(--cor-texto-suave); margin: 6px 0 22px; }
   .preparo { text-align: left; padding: 14px 16px; border-radius: 12px; background: #fdf0cf; border: 1px solid #a97c2f; color: #2b2410; margin-bottom: 22px; }
   fieldset { border: 0; display: grid; gap: 16px; text-align: left; min-width: 0; }
+  .link { min-height: 44px; background: none; border: 0; cursor: pointer; font: 600 15px var(--fonte-corpo); color: var(--cor-link); text-decoration: underline; text-underline-offset: 3px; }
+  #cadastro { display: grid; gap: 12px; }
+  #cadastro ol { padding-left: 20px; font-size: 15px; }
+  #qr { justify-self: center; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--cor-borda); }
+  summary { cursor: pointer; color: var(--cor-link); font-size: 14px; }
+  code { display: block; font-size: 15px; overflow-wrap: anywhere; user-select: all; }
+  #digitos { font-size: 24px; letter-spacing: .4em; text-align: center; }
   .retorno { margin-top: 14px; color: var(--cor-titulo); }
   .retorno:empty { margin: 0; }
   @media (min-width: 800px) {

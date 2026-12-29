@@ -1,0 +1,80 @@
+---
+/** Moldura da área restrita. O conteúdo é montado no navegador por src/painel/. */
+import Base from './Base.astro';
+import Marca from '../components/Marca.astro';
+import BotaoModo from '../components/BotaoModo.astro';
+import Porta from '../components/Porta.astro';
+import { temaAtivo } from '../data/tema';
+import '../painel/painel.css';
+
+interface Props { titulo: string; inicio?: boolean }
+const { titulo, inicio = false } = Astro.props;
+const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+---
+<Base titulo={titulo} descricao="Painel da liderança e dos obreiros." semIndexar painel>
+  <div class="painel">
+    <header class="barra">
+      <a class="barra-marca" href="/painel/">
+        <Marca />
+        <span>Casa de Oração<small>Área restrita</small></span>
+      </a>
+      <div class="barra-acoes">
+        <span id="quem"></span>
+        {temaAtivo === 'claridade' && <BotaoModo />}
+        {configurado && <button type="button" class="mini" data-sair>Sair</button>}
+        {configurado && <button type="button" class="mini abrir-menu" aria-expanded="false" aria-controls="menu">Menu</button>}
+      </div>
+    </header>
+
+    <div class="corpo">
+      {configurado && (
+        <nav id="menu" class="menu" aria-label="Painel">
+          <ul id="menu-lista"></ul>
+          <a class="ver-site" href="/">Ver o site</a>
+        </nav>
+      )}
+
+      <main id="conteudo" tabindex="-1">
+        {!configurado ? (
+          <div class="vazio">
+            <h1>Sistema em preparação</h1>
+            <p>O painel ainda não está disponível. <a href="/">Voltar ao site</a></p>
+          </div>
+        ) : (
+          <Fragment>
+            {inicio ? (
+              <div class="boas-vindas">
+                <div>
+                  <h1 id="saudacao">Início</h1>
+                  <ul id="funcoes" aria-label="Suas funções"></ul>
+                </div>
+                <Porta class="porta-painel" />
+              </div>
+            ) : (
+              <div class="titulo-pagina">
+                <h1>{titulo}</h1>
+              </div>
+            )}
+            <div id="tela-acoes"></div>
+            <p id="recado" role="status"></p>
+            <div id="tela" aria-busy="true"><p class="carregando">Carregando…</p></div>
+            <noscript><p class="vazio">Ative o JavaScript para usar o painel.</p></noscript>
+          </Fragment>
+        )}
+      </main>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('.abrir-menu');
+  const menu = document.querySelector<HTMLElement>('#menu');
+  const abrir = (sim: boolean) => {
+    botao?.setAttribute('aria-expanded', String(sim));
+    menu?.classList.toggle('aberto', sim);
+  };
+  botao?.addEventListener('click', () => abrir(botao.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.classList.contains('aberto')) { abrir(false); botao?.focus(); }
+  });
+</script>

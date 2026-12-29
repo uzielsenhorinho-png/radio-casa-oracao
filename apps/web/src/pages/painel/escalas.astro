@@ -1,0 +1,10 @@
+---
+import Painel from '../../layouts/Painel.astro';
+---
+<Painel titulo="Escalas" />
+
+<script>
+  import { iniciar } from '../../painel/iniciar';
+  import { escalas } from '../../painel/telas/escalas';
+  void iniciar('escalas', escalas);
+</script>

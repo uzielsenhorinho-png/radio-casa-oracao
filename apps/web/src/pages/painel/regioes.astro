@@ -1,0 +1,10 @@
+---
+import Painel from '../../layouts/Painel.astro';
+---
+<Painel titulo="Regiões" />
+
+<script>
+  import { iniciar } from '../../painel/iniciar';
+  import { regioes } from '../../painel/telas/regioes';
+  void iniciar('regioes', regioes);
+</script>

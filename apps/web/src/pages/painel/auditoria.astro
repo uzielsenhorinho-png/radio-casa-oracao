@@ -1,0 +1,10 @@
+---
+import Painel from '../../layouts/Painel.astro';
+---
+<Painel titulo="Auditoria" />
+
+<script>
+  import { iniciar } from '../../painel/iniciar';
+  import { auditoria } from '../../painel/telas/auditoria';
+  void iniciar('auditoria', auditoria);
+</script>

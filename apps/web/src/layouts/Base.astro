@@ -15,8 +15,9 @@ import ModoScript from '../components/ModoScript.astro';
 import { igreja } from '../data/igreja';
 import { temaAtivo, temas } from '../data/tema';
 
-interface Props { titulo?: string; descricao: string; semIndexar?: boolean }
-const { titulo, descricao, semIndexar = false } = Astro.props;
+/** `painel`: a área restrita usa cabeçalho próprio, sem o menu e o rodapé do site. */
+interface Props { titulo?: string; descricao: string; semIndexar?: boolean; painel?: boolean }
+const { titulo, descricao, semIndexar = false, painel = false } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} — ${igreja.nome}` : `${igreja.nome} — Rádio Oficial`;
 const canonico = new URL(Astro.url.pathname, Astro.site);
 const imagem = new URL('/og.png', Astro.site);
@@ -35,6 +36,11 @@ const temModoNoturno = temaAtivo === 'claridade';
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content={temas[temaAtivo].corNavegador} data-escuro={temas.vigilia.corNavegador} />
     {temModoNoturno && <ModoScript />}
+    <!-- Link de convite ou de senha que caia em outra página segue para a tela de entrada. -->
+    <script is:inline>
+      if (location.pathname !== '/painel/entrar/' && /[#&](type=(invite|recovery)|error_code=otp_expired)/.test(location.hash))
+        location.replace('/painel/entrar/' + location.hash);
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content={igreja.nome} />
@@ -49,8 +55,10 @@ const temModoNoturno = temaAtivo === 'claridade';
   </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <Cabecalho />
-    <main id="conteudo" tabindex="-1"><slot /></main>
-    <Rodape />
+    {!painel && <Cabecalho />}
+    {painel
+      ? <slot />
+      : <main id="conteudo" tabindex="-1"><slot /></main>}
+    {!painel && <Rodape />}
   </body>
 </html>
