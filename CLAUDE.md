@@ -103,6 +103,8 @@ Dentro do `index.html`:
   de credencial, explicar onde o próprio dono deve configurar.
 - Lembrar que o site é publicado direto do branch `main`: mudanças enviadas ali vão
   ao ar.
+- Quando usar os agentes (assistentes) do oh-my-claudecode, **informar ao dono, no
+  final, o que cada agente fez**, em linguagem simples.
 
 ## Decisões do dono
 
@@ -114,6 +116,19 @@ Dentro do `index.html`:
   que já libera o acesso ao 121cc.com.
 - Antes de começar a remodelação, mostrar ao dono um plano simples e esperar a
   aprovação.
+- **O objetivo mudou (dezembro de 2026): virar um sistema completo de gestão da
+  igreja**, e não só um site de rádio. A rádio continua como uma das partes.
+  - Hierarquia citada pelo dono: o **pastor principal (presbítero)** coordena todas
+    as congregações; abaixo dele, cada pessoa tem sua função (pastores, obreiros etc.).
+  - Áreas citadas: obreiros, obras, escalas da semana ("salas da semana" na fala do
+    dono; confirmar), rádio — "e por aí vai".
+  - Os agentes (plugin oh-my-claudecode, no ramo `teste-oh-my-claudecode`) têm
+    liberdade para propor e criar funções e áreas, **sempre com extrema segurança**.
+- Começar pela **parte visual**. Em dezembro de 2026 foram mostradas 3 propostas
+  de página inicial (A · Clássico Sagrado, B · Rádio Moderna, C · Luz e
+  Acolhimento); a escolha ainda está pendente.
+- O dono quer receber **imagens** das telas ao longo do trabalho, sempre que fizer
+  sentido.
 
 ## Informações passadas pelo dono
 
