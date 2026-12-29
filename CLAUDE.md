@@ -164,5 +164,13 @@ Dentro do `index.html`:
 
 ## Informações passadas pelo dono
 
+- **Congregações:** entre 6 e 20, contando a sede (número exato e cidades a confirmar).
+- **Dízimos e ofertas:** o sistema deve guardar **as duas coisas** — os totais por
+  culto/mês **e** quanto cada pessoa contribuiu. Valor por pessoa é dado sensível:
+  acesso restrito (tesouraria, pastor da congregação, presbítero), auditoria e LGPD.
+- **Ministérios:** a igreja **não** tem células, EBD nem ministério infantil com
+  controle de entrada/saída (não criar esses módulos por enquanto).
+- **Rádio:** ainda **não transmite**; será preciso escolher um serviço de transmissão.
+
 - Instagram da Casa de Oração: https://www.instagram.com/casadeoracaodosenhorjesuscrist
   (ainda não está colocado no site).
