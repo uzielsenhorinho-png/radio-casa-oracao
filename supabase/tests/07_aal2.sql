@@ -13,6 +13,9 @@ insert into atas (id, congregacao_id, titulo, tipo, data_reuniao, registrada_por
   ('ab000000-0000-0000-0000-000000000000', 'b0000000-0000-0000-0000-000000000000', 'Ata B', 'x', '2027-01-05', null),
   ('ac000000-0000-0000-0000-000000000000', 'a0000000-0000-0000-0000-000000000000', 'Ata do presbítero', 'x', '2027-01-06',
    '00000000-0000-0000-0000-000000000001');
+-- O acesso de autor exige vínculo de secretário na congregação da ata.
+insert into vinculos (perfil_id, congregacao_id, papel) values
+  ('00000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000000', 'secretario');
 
 -- ===== Presbítero só com senha =====
 select pg_temp.como('01');

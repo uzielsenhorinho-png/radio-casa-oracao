@@ -11,9 +11,10 @@
 | `migrations/20261229000400_exigir_aal2.sql` | O banco exige a verificação em 2 etapas (`aal2`) de quem tem poder administrativo. |
 | `migrations/20261229000500_cargos_por_congregacao.sql` | Cada congregação passa a ter a própria lista de cargos, a partir de modelos. |
 | `functions/convidar-pessoa/` | Edge Function de convite (só presbítero). |
+| `migrations/20261229000600_atas_autor_secretario.sql` | O autor da ata só mantém o acesso enquanto for secretário da congregação. |
 | `tests/_stub_supabase.sql` | Imitação mínima do Supabase para testar localmente. **Nunca aplicar no projeto real.** |
 | `tests/_dados.sql` | Pessoas e congregações fictícias dos testes. |
-| `tests/01..08_*.sql` | Testes pgTAP que provam o isolamento. |
+| `tests/01..09_*.sql` | Testes pgTAP que provam o isolamento. |
 | `tests/rodar.sh` | Cria um Postgres descartável, aplica tudo e roda os testes. |
 
 Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/tests/rodar.sh`.
@@ -37,7 +38,7 @@ O login só com senha é `aal1`; depois do código do aplicativo, `aal2`. Sem `a
 
 - **Presbítero, pastor e pastor de região** não exercem poder administrativo (escrever ou ler dados administrativos, aprovar atas, ler a auditoria, criar vínculos, gerenciar regiões, cargos e congregações, mexer em escalas de outros). Vale também para o que viria de outra função acumulada (secretário ou mídia), em qualquer congregação.
 - **Secretário e mídia** que não são presbítero nem pastor **não precisam** de 2 etapas, para não travar quem só tem senha. A senha é a única proteção dessas contas.
-- **O que é da própria pessoa** continua funcionando: ler os avisos e escalas destinados a ela, confirmar a própria escala, `meu_acesso()`, e o autor ler, editar e anexar na própria ata não aprovada. Como membro, também lê congregações e cultos da sua congregação.
+- **O que é da própria pessoa** continua funcionando: ler os avisos e escalas destinados a ela, confirmar a própria escala, `meu_acesso()`, e o autor ler, editar e anexar na própria ata não aprovada (enquanto for secretário da congregação dela). Como membro, também lê congregações e cultos da sua congregação.
 
 No código: `privado.sessao_forte()`, `privado.precisa_2_etapas()` e `privado.sessao_suficiente()`. Ao criar regra nova: poder de presbítero usa `privado.e_presbitero()` (já exige `aal2`); de gestor, `privado.administra()`; qualquer outra concessão por papel precisa de `privado.sessao_suficiente()`. `privado.tem_papel*` sozinhas **não** olham o `aal`.
 
@@ -58,16 +59,16 @@ No código: `privado.sessao_forte()`, `privado.precisa_2_etapas()` e `privado.se
 
 Tabelas `atas` (a ata) e `ata_arquivos` (fotos/PDF do papel). Arquivos no bucket privado `atas`: até 20 MB cada; PDF, JPEG, PNG, WebP ou HEIC.
 
-**Só o presbítero e quem escreveu a ata têm acesso** (regra do dono). Pastores, pastores de região, outros secretários, obreiros, membros e visitantes não veem nada.
+**Só o presbítero e quem escreveu a ata, enquanto for secretário da congregação dela, têm acesso** (regra do dono). Pastores, pastores de região, outros secretários, obreiros, membros e visitantes não veem nada.
 
 | Ação | Quem |
 |---|---|
 | Criar | secretário da congregação ou presbítero |
-| Ler, editar, anexar e remover anexo | o autor e o presbítero |
+| Ler, editar, anexar e remover anexo | o autor (ainda secretário) e o presbítero |
 | Aprovar e reabrir | só presbítero |
 | Apagar ata | só presbítero, e só se não estiver aprovada (reabrir antes) |
 
-Ata aprovada fica travada: não muda o conteúdo nem os arquivos. O autor não pode ser trocado, e mantém o acesso enquanto o perfil estiver ativo, mesmo que deixe de ser secretário. A auditoria guarda cópia das atas, visível só ao presbítero. Uma congregação com atas não pode ser apagada (desative-a).
+Ata aprovada fica travada: não muda o conteúdo nem os arquivos. O autor não pode ser trocado. Quem deixa de ser secretário da congregação (vínculo removido ou trocado) ou tem o perfil desativado perde o acesso às atas, inclusive às que escreveu; se voltar a ser secretário, o acesso volta. A auditoria guarda cópia das atas, visível só ao presbítero. Uma congregação com atas não pode ser apagada (desative-a).
 
 Para a tela:
 - Enviar para `<congregacao_id>/<ata_id>/<arquivo>` (sem subpastas, sem `upsert`) e depois gravar a linha em `ata_arquivos` com o mesmo caminho.
