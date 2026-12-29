@@ -173,6 +173,8 @@ Dentro do `index.html`:
 - **Ministérios:** a igreja **não** tem células, EBD nem ministério infantil com
   controle de entrada/saída (não criar esses módulos por enquanto).
 - **Rádio:** ainda **não transmite**; será preciso escolher um serviço de transmissão.
+- **Atas de reunião:** em cada reunião uma pessoa escreve a ata. O sistema deve
+  **guardar as atas** e permitir **enviar a digitalização** (foto/PDF da ata em papel).
 - **Hierarquia (a confirmar):** no topo o **presbítero**; abaixo dele, um **pastor
   responsável por uma região** (grupo de congregações). Regiões, sede, responsável por
   congregação e quem nomeia quem ainda não foram informados.
