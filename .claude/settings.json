@@ -1,13 +1,27 @@
 {
+  "enabledPlugins": {
+    "oh-my-claudecode@omc": true,
+    "emil@emilkowalski": true,
+    "impeccable@impeccable": true
+  },
   "extraKnownMarketplaces": {
     "omc": {
       "source": {
         "source": "git",
         "url": "https://github.com/Yeachan-Heo/oh-my-claudecode.git"
       }
+    },
+    "emilkowalski": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/emilkowalski/skills.git"
+      }
+    },
+    "impeccable": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/pbakaus/impeccable.git"
+      }
     }
-  },
-  "enabledPlugins": {
-    "oh-my-claudecode@omc": true
   }
 }
