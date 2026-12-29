@@ -1,4 +1,5 @@
 /** Proteção e montagem comum das páginas do painel. */
+import { caminho } from '../lib/caminho';
 import { supabase, configurado } from './supabase';
 import { carregarAcesso, exigeDuasEtapas, type Acesso } from './acesso';
 import { TELAS, icone } from './menu';
@@ -15,7 +16,7 @@ export interface Contexto {
 }
 export type Desenhar = (ctx: Contexto) => Promise<void>;
 
-const paraEntrar = (motivo?: string) => location.replace(`/painel/entrar/${motivo ? `?motivo=${motivo}` : ''}`);
+const paraEntrar = (motivo?: string) => location.replace(`${caminho('/painel/entrar/')}${motivo ? `?motivo=${motivo}` : ''}`);
 
 export async function iniciar(id: string, desenhar: Desenhar) {
   const alvo = document.querySelector<HTMLElement>('#tela');

@@ -1,4 +1,5 @@
 ---
+import { caminho } from '../lib/caminho';
 import Base from '../layouts/Base.astro';
 import Porta from '../components/Porta.astro';
 import RadioPlayer from '../components/RadioPlayer.astro';
@@ -26,7 +27,7 @@ import { igreja } from '../data/igreja';
     <div>
       <p class="etiqueta">Programação</p>
       <h2 id="hoje">Hoje na <em>rádio</em></h2>
-      <p class="mais"><a href="/programacao/">Ver a semana completa</a> <span>· horários de Brasília</span></p>
+      <p class="mais"><a href={caminho('/programacao/')}>Ver a semana completa</a> <span>· horários de Brasília</span></p>
     </div>
     <ProgramacaoHoje />
   </section>
@@ -36,7 +37,7 @@ import { igreja } from '../data/igreja';
       <p class="etiqueta">Congregações</p>
       <h2 id="cong">Encontre a Casa <em>perto de você</em></h2>
       <p class="apoio">Veja as congregações por cidade.</p>
-      <a class="botao" href="/congregacoes/">Ver congregações</a>
+      <a class="botao" href={caminho('/congregacoes/')}>Ver congregações</a>
     </div>
   </section>
 

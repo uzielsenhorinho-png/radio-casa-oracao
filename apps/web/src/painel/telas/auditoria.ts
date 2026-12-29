@@ -7,7 +7,7 @@ interface Linha { id: number; usuario_id: string | null; tabela: string; acao: s
 
 const TABELAS: Record<string, string> = {
   congregacoes: 'Congregação', regioes: 'Região', perfis: 'Pessoa', vinculos: 'Função de pessoa', vinculos_regiao: 'Pastor de região',
-  cargos: 'Cargo', pessoa_cargos: 'Cargo de pessoa', avisos: 'Aviso', cultos: 'Culto', escalas: 'Escala',
+  cargos: 'Cargo', cargos_modelo: 'Modelo de cargo', pessoa_cargos: 'Cargo de pessoa', avisos: 'Aviso', cultos: 'Culto', escalas: 'Escala',
   escala_participantes: 'Participante de escala', radio_programas: 'Programa da rádio', config_site: 'Configuração do site',
 };
 const ACOES: Record<string, [string, 'ok' | 'erro' | 'alerta']> = { INSERT: ['Criou', 'ok'], UPDATE: ['Alterou', 'alerta'], DELETE: ['Apagou', 'erro'] };

@@ -1,4 +1,5 @@
 /** Tela de entrada: login, esqueci a senha, criar senha (convite/recuperação) e 2 etapas. */
+import { caminho } from '../lib/caminho';
 import { configurado, supabase } from './supabase';
 import { carregarAcesso, exigeDuasEtapas } from './acesso';
 import { mensagem } from './erros';
@@ -54,7 +55,7 @@ export function iniciarEntrada() {
 
     const acesso = await carregarAcesso(s.session.user.id);
     if (!aal2 && exigeDuasEtapas(acesso)) return cadastrarFator();
-    location.replace('/painel/');
+    location.replace(caminho('/painel/'));
   }
 
   async function pedirCodigo() {
@@ -109,7 +110,7 @@ export function iniciarEntrada() {
   });
 
   aoEnviar('esqueci', async (f) => {
-    const { error } = await sb.auth.resetPasswordForEmail(String(f.get('email')), { redirectTo: `${location.origin}/painel/entrar/` });
+    const { error } = await sb.auth.resetPasswordForEmail(String(f.get('email')), { redirectTo: new URL(caminho('/painel/entrar/'), location.origin).href });
     if (error) throw error;
     // Mesma resposta exista ou não a conta, para não revelar quem tem cadastro.
     retorno.textContent = 'Se este e-mail tiver cadastro, o link chega em alguns minutos. Confira também o spam.';

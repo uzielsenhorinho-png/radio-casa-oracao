@@ -1,4 +1,5 @@
 ---
+import { caminho } from '../lib/caminho';
 import Base from '../layouts/Base.astro';
 import CabecaPagina from '../components/CabecaPagina.astro';
 import { igreja } from '../data/igreja';
@@ -11,7 +12,7 @@ import { igreja } from '../data/igreja';
     <div class="texto">
       <p class="abre">A Rádio da {igreja.nome} nasceu do desejo de alcançar cada lar com a mensagem do Evangelho.</p>
       <p>Palavra, louvor e oração, diretamente da Casa de Oração para onde você estiver.</p>
-      <p><a href="/programacao/">Conheça a programação</a></p>
+      <p><a href={caminho('/programacao/')}>Conheça a programação</a></p>
     </div>
     <figure>
       <blockquote><p>“Porque a minha casa será chamada casa de oração para todos os povos”</p></blockquote>

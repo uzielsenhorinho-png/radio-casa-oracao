@@ -1,24 +1,25 @@
 ---
+import { caminho } from '../lib/caminho';
 import Marca from './Marca.astro';
 import BotaoModo from './BotaoModo.astro';
 import { temaAtivo } from '../data/tema';
 
 const links = [
-  { href: '/', texto: 'Início' },
-  { href: '/programacao/', texto: 'Programação' },
-  { href: '/congregacoes/', texto: 'Congregações' },
-  { href: '/sobre/', texto: 'Sobre' },
+  { href: caminho('/'), texto: 'Início' },
+  { href: caminho('/programacao/'), texto: 'Programação' },
+  { href: caminho('/congregacoes/'), texto: 'Congregações' },
+  { href: caminho('/sobre/'), texto: 'Sobre' },
 ];
 const atual = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 <header class="topo escuro">
-  <a class="marca" href="/">
+  <a class="marca" href={caminho('/')}>
     <Marca />
     <span class="marca-nome">Casa de Oração do<br />Senhor Jesus Cristo</span>
   </a>
   <div class="acoes">
     {temaAtivo === 'claridade' && <BotaoModo />}
-    <a class="entrar" href="/painel/entrar/" aria-current={atual === '/painel/entrar/' ? 'page' : undefined}>
+    <a class="entrar" href={caminho('/painel/entrar/')} aria-current={atual === caminho('/painel/entrar/') ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
       <span>Entrar</span>
     </a>

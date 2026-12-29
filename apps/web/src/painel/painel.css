@@ -92,6 +92,7 @@
 .linhas li > span:first-child { flex: 1; min-width: 0; }
 #tela > p.suave { margin-bottom: 14px; }
 .filtro { max-width: 360px; margin-bottom: 16px; }
+.nota { max-width: 640px; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--alerta-fundo); color: var(--alerta-texto); font-size: 14px; }
 
 .painel .escala { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px 32px; }
 .escala-dados, .escala-gente { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }

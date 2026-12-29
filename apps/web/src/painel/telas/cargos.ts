@@ -1,39 +1,72 @@
 import type { Desenhar } from '../iniciar';
+import { congregacoesQueAdministra } from '../acesso';
 import { supabase } from '../supabase';
 import { alterou, dados } from '../erros';
-import { campo, h, marcacao, selo, vazio } from '../dom';
-import { abrirJanela, opcional, texto } from '../ui';
+import { campo, h, marcacao, opcoes, selo, vazio } from '../dom';
+import { abrirJanela, avisar, opcional, texto } from '../ui';
 
 interface Cargo { id: string; nome: string; descricao: string | null; ativo: boolean }
 
-export const cargos: Desenhar = async ({ alvo, topo, recarregar }) => {
+/** O que está na tela; mantido ao recarregar depois de salvar. */
+let modelos = false;
+let escolhida = '';
+
+export const cargos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
   const sb = supabase();
-  const lista = dados(await sb.from('cargos').select('id, nome, descricao, ativo').order('nome')) as Cargo[];
+  // Modelos são só do presbítero (o banco também recusa os demais).
+  const vendoModelos = acesso.e_presbitero && modelos;
+  const congs = vendoModelos ? [] : await congregacoesQueAdministra(acesso);
+  if (!congs.some((c) => c.id === escolhida)) escolhida = congs[0]?.id ?? '';
+
+  const abas = acesso.e_presbitero && h('div', { class: 'abas', role: 'group', 'aria-label': 'Lista de cargos' },
+    ([['Por congregação', false], ['Modelos', true]] as const).map(([rotulo, valor]) =>
+      h('button', { type: 'button', 'aria-pressed': String(vendoModelos === valor), onclick: () => { modelos = valor; avisar(''); void recarregar(); } }, rotulo)));
+  const mostrar = (...partes: (Node | false)[]) => alvo.replaceChildren(...[abas, ...partes].filter((p): p is Node => p !== false));
+
+  if (!vendoModelos && !escolhida) return mostrar(vazio('Nenhuma congregação', 'Os cargos aparecem quando houver uma congregação sob os seus cuidados.'));
+
+  const tabela = vendoModelos ? 'cargos_modelo' : 'cargos';
+  const consulta = sb.from(tabela).select('id, nome, descricao, ativo');
+  const lista = dados(await (vendoModelos ? consulta : consulta.eq('congregacao_id', escolhida)).order('nome')) as Cargo[];
+  const coisa = vendoModelos ? 'modelo' : 'cargo';
+  const onde = congs.find((c) => c.id === escolhida)?.nome ?? '';
 
   const editar = (c?: Cargo) => abrirJanela({
-    titulo: c ? 'Editar cargo' : 'Novo cargo',
+    titulo: c ? `Editar ${coisa}` : vendoModelos ? 'Novo modelo' : `Novo cargo em ${onde}`,
     botao: 'Salvar',
     campos: [
       campo('Nome do cargo', h('input', { name: 'nome', required: true, value: c?.nome ?? '' })),
       campo('Descrição (opcional)', h('textarea', { name: 'descricao', rows: 3, value: c?.descricao ?? '' })),
-      marcacao('ativo', 's', 'Cargo em uso', c?.ativo ?? true),
+      marcacao('ativo', 's', vendoModelos ? 'Copiar para congregações novas' : 'Cargo em uso', c?.ativo ?? true),
     ],
     async enviar(f) {
       const registro = { nome: texto(f, 'nome'), descricao: opcional(f, 'descricao'), ativo: f.has('ativo') };
-      if (c) alterou(await sb.from('cargos').update(registro).eq('id', c.id).select('id'));
-      else dados(await sb.from('cargos').insert(registro));
-      await recarregar('Cargo salvo.');
+      if (c) alterou(await sb.from(tabela).update(registro).eq('id', c.id).select('id'));
+      else if (vendoModelos) dados(await sb.from('cargos_modelo').insert(registro));
+      else dados(await sb.from('cargos').insert({ ...registro, congregacao_id: escolhida }));
+      await recarregar(vendoModelos ? 'Modelo salvo.' : 'Cargo salvo.');
     },
   });
 
-  topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, 'Novo cargo'));
-  if (!lista.length) return alvo.replaceChildren(vazio('Nenhum cargo', 'Cadastre as funções usadas na igreja, como portaria ou louvor.'));
+  topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, `Novo ${coisa}`));
 
-  alvo.replaceChildren(h('ul', { class: 'lista' }, lista.map((c) =>
+  const seletor = !vendoModelos && h('select', { value: escolhida, onchange: () => { escolhida = (seletor as HTMLSelectElement).value; avisar(''); void recarregar(); } },
+    opcoes(congs.map((c) => ({ valor: c.id, rotulo: c.nome }))));
+  const cabeca = seletor
+    ? h('div', { class: 'filtro' }, campo('Congregação', seletor))
+    : h('p', { class: 'nota' }, h('strong', {}, 'Modelos são o ponto de partida das congregações novas. '),
+        'Mudar um modelo não altera as listas já criadas.');
+
+  if (!lista.length) {
+    return mostrar(cabeca, vazio(vendoModelos ? 'Nenhum modelo' : 'Nenhum cargo',
+      vendoModelos ? 'Cadastre os cargos que toda congregação nova deve receber.' : 'Cadastre as funções usadas nesta congregação, como portaria ou louvor.'));
+  }
+
+  mostrar(cabeca, h('ul', { class: 'lista' }, lista.map((c) =>
     h('li', { class: 'pessoa' },
       h('div', {},
         h('h2', {}, c.nome),
         c.descricao && h('p', { class: 'suave' }, c.descricao),
-        !c.ativo && h('p', { class: 'etiquetas' }, selo('Fora de uso', 'erro'))),
+        !c.ativo && h('p', { class: 'etiquetas' }, selo(vendoModelos ? 'Não é copiado' : 'Fora de uso', 'erro'))),
       h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${c.nome}`, onclick: () => editar(c) }, 'Editar')))));
 };

@@ -8,7 +8,7 @@ import { abrirJanela, avisar, texto } from '../ui';
 interface Pessoa { id: string; nome: string; telefone: string | null; ativo: boolean }
 interface Vinculo { perfil_id: string; congregacao_id: string; papel: Papel }
 interface PessoaCargo { perfil_id: string; congregacao_id: string; cargo_id: string }
-interface Cargo { id: string; nome: string; ativo: boolean }
+interface Cargo { id: string; congregacao_id: string; nome: string; ativo: boolean }
 
 /** A função de convite devolve o motivo no corpo da resposta. */
 async function motivoDoConvite(erro: unknown): Promise<unknown> {
@@ -27,39 +27,52 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
     sb.from('perfis').select('id, nome, telefone, ativo').order('nome').then((r) => dados(r) as Pessoa[]),
     sb.from('vinculos').select('perfil_id, congregacao_id, papel').then((r) => dados(r) as Vinculo[]),
     sb.from('pessoa_cargos').select('perfil_id, congregacao_id, cargo_id').then((r) => dados(r) as PessoaCargo[]),
-    sb.from('cargos').select('id, nome, ativo').order('nome').then((r) => dados(r) as Cargo[]),
+    sb.from('cargos').select('id, congregacao_id, nome, ativo').order('nome').then((r) => dados(r) as Cargo[]),
     sb.from('congregacoes').select('id, nome, ativa').order('nome').then((r) => dados(r) as { id: string; nome: string; ativa: boolean }[]),
   ]);
   const nomeCong = new Map(congs.map((c) => [c.id, c.nome]));
   const nomeCargo = new Map(cargos.map((c) => [c.id, c.nome]));
-  const ativos = cargos.filter((c) => c.ativo);
+  // Cada congregação tem a sua própria lista.
+  const cargosDe = (cong: string) => cargos.filter((c) => c.congregacao_id === cong);
   const escolhaCong = (ids: { id: string; nome: string }[]) =>
     opcoes(ids.map((c) => ({ valor: c.id, rotulo: c.nome })));
 
-  const convidar = () => abrirJanela({
-    titulo: 'Convidar pessoa',
-    botao: 'Enviar convite',
-    campos: [
-      campo('Nome completo', h('input', { name: 'nome', required: true, maxlength: 120, autocomplete: 'off' })),
-      campo('E-mail', h('input', { name: 'email', type: 'email', required: true, autocomplete: 'off' }), 'A pessoa recebe um link para criar a própria senha.'),
-      campo('Congregação', h('select', { name: 'congregacao_id', required: true }, opcoes([{ valor: '', rotulo: 'Escolha…' }]), escolhaCong(congs.filter((c) => c.ativa)))),
-      campo('Função', h('select', { name: 'papel', required: true, value: 'obreiro' },
-        // Presbítero não se cria por convite (a função do banco recusa).
-        opcoes((Object.keys(PAPEIS) as Papel[]).filter((p) => p !== 'presbitero').map((p) => ({ valor: p, rotulo: PAPEIS[p] }))))),
-      h('fieldset', { class: 'grupo' }, h('legend', {}, 'Cargos (opcional)'),
-        ativos.length ? ativos.map((c) => marcacao('cargo', c.id, c.nome)) : h('p', { class: 'dica' }, 'Nenhum cargo cadastrado.')),
-    ],
-    async enviar(f) {
-      const { error } = await sb.functions.invoke('convidar-pessoa', {
-        body: {
-          email: texto(f, 'email'), nome: texto(f, 'nome'), congregacao_id: texto(f, 'congregacao_id'),
-          papel: texto(f, 'papel'), cargo_ids: f.getAll('cargo').map(String),
-        },
-      });
-      if (error) throw await motivoDoConvite(error);
-      await recarregar(`Convite enviado para ${texto(f, 'email')}.`);
-    },
-  });
+  const convidar = () => {
+    const caixas = h('fieldset', { class: 'grupo', 'aria-live': 'polite' });
+    const desenharCaixas = (cong: string) => {
+      const ativos = cargosDe(cong).filter((c) => c.ativo);
+      caixas.replaceChildren(
+        h('legend', {}, 'Cargos (opcional)'),
+        ...(ativos.length ? ativos.map((c) => marcacao('cargo', c.id, c.nome))
+          : [h('p', { class: 'dica' }, cong ? 'Nenhum cargo nesta congregação.' : 'Escolha a congregação para ver os cargos.')]));
+    };
+    const seletor = h('select', { name: 'congregacao_id', required: true, onchange: () => desenharCaixas(seletor.value) },
+      opcoes([{ valor: '', rotulo: 'Escolha…' }]), escolhaCong(congs.filter((c) => c.ativa)));
+    desenharCaixas('');
+    abrirJanela({
+      titulo: 'Convidar pessoa',
+      botao: 'Enviar convite',
+      campos: [
+        campo('Nome completo', h('input', { name: 'nome', required: true, maxlength: 120, autocomplete: 'off' })),
+        campo('E-mail', h('input', { name: 'email', type: 'email', required: true, autocomplete: 'off' }), 'A pessoa recebe um link para criar a própria senha.'),
+        campo('Congregação', seletor),
+        campo('Função', h('select', { name: 'papel', required: true, value: 'obreiro' },
+          // Presbítero não se cria por convite (a função do banco recusa).
+          opcoes((Object.keys(PAPEIS) as Papel[]).filter((p) => p !== 'presbitero').map((p) => ({ valor: p, rotulo: PAPEIS[p] }))))),
+        caixas,
+      ],
+      async enviar(f) {
+        const { error } = await sb.functions.invoke('convidar-pessoa', {
+          body: {
+            email: texto(f, 'email'), nome: texto(f, 'nome'), congregacao_id: texto(f, 'congregacao_id'),
+            papel: texto(f, 'papel'), cargo_ids: f.getAll('cargo').map(String),
+          },
+        });
+        if (error) throw await motivoDoConvite(error);
+        await recarregar(`Convite enviado para ${texto(f, 'email')}.`);
+      },
+    });
+  };
 
   const definirCargos = (p: Pessoa) => {
     const onde = congs.filter((c) => vinculos.some((v) => v.perfil_id === p.id && v.congregacao_id === c.id));
@@ -68,7 +81,7 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
     const caixas = h('fieldset', { class: 'grupo' });
     const desenharCaixas = (cong: string) => caixas.replaceChildren(
       h('legend', {}, 'Cargos'),
-      ...cargos.filter((c) => c.ativo || tem(cong).has(c.id)).map((c) => marcacao('cargo', c.id, c.nome, tem(cong).has(c.id))));
+      ...cargosDe(cong).filter((c) => c.ativo || tem(cong).has(c.id)).map((c) => marcacao('cargo', c.id, c.nome, tem(cong).has(c.id))));
     const seletor = h('select', { name: 'congregacao_id', onchange: () => desenharCaixas(seletor.value) }, escolhaCong(onde));
     desenharCaixas(onde[0]!.id);
     abrirJanela({

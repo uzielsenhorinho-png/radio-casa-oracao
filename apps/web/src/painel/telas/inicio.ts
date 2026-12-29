@@ -1,4 +1,5 @@
 import type { Desenhar } from '../iniciar';
+import { caminho } from '../../lib/caminho';
 import { descreverAcesso } from '../acesso';
 import { TELAS, icone } from '../menu';
 import { h, vazio } from '../dom';
@@ -33,7 +34,7 @@ export const inicio: Desenhar = async ({ acesso, alvo }) => {
 
   alvo.replaceChildren(
     proxima
-      ? h('a', { class: 'proxima', href: '/painel/minhas-escalas/' },
+      ? h('a', { class: 'proxima', href: caminho('/painel/minhas-escalas/') },
           h('span', { class: 'proxima-olho' }, 'Sua próxima escala'),
           h('strong', {}, proxima.escalas!.titulo),
           h('span', {}, [data(proxima.escalas!.data), hora(proxima.escalas!.hora), proxima.escalas!.local].filter(Boolean).join(' · ')),

@@ -1,4 +1,5 @@
 ---
+import { caminho } from '../lib/caminho';
 import { igreja } from '../data/igreja';
 const ano = new Date().getFullYear();
 ---
@@ -9,8 +10,8 @@ const ano = new Date().getFullYear();
   </div>
   <ul>
     <li><a href={igreja.instagram} target="_blank" rel="noopener noreferrer">Instagram<span class="visualmente-oculto"> (abre em nova aba)</span></a></li>
-    <li><a href="/privacidade/">Privacidade</a></li>
-    <li><a href="/painel/entrar/">Área restrita</a></li>
+    <li><a href={caminho('/privacidade/')}>Privacidade</a></li>
+    <li><a href={caminho('/painel/entrar/')}>Área restrita</a></li>
   </ul>
   <p class="copia">© {ano} {igreja.nome}</p>
 </footer>

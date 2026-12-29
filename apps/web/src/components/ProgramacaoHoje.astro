@@ -1,8 +1,9 @@
 ---
+import { caminho } from '../lib/caminho';
 import { programasDoDia, semana } from '../data/programacao';
 ---
 <div class="hoje">
-  <noscript><p class="aviso">Ative o JavaScript para ver o dia de hoje, ou consulte a <a href="/programacao/">programação da semana</a>.</p></noscript>
+  <noscript><p class="aviso">Ative o JavaScript para ver o dia de hoje, ou consulte a <a href={caminho('/programacao/')}>programação da semana</a>.</p></noscript>
   {semana.map(({ dia, nome }) => {
     const lista = programasDoDia(dia);
     return (

@@ -1,5 +1,6 @@
 ---
 /** Moldura da área restrita. O conteúdo é montado no navegador por src/painel/. */
+import { caminho } from '../lib/caminho';
 import Base from './Base.astro';
 import Marca from '../components/Marca.astro';
 import BotaoModo from '../components/BotaoModo.astro';
@@ -14,7 +15,7 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
 <Base titulo={titulo} descricao="Painel da liderança e dos obreiros." semIndexar painel>
   <div class="painel">
     <header class="barra">
-      <a class="barra-marca" href="/painel/">
+      <a class="barra-marca" href={caminho('/painel/')}>
         <Marca />
         <span>Casa de Oração<small>Área restrita</small></span>
       </a>
@@ -30,7 +31,7 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
       {configurado && (
         <nav id="menu" class="menu" aria-label="Painel">
           <ul id="menu-lista"></ul>
-          <a class="ver-site" href="/">Ver o site</a>
+          <a class="ver-site" href={caminho('/')}>Ver o site</a>
         </nav>
       )}
 
@@ -38,7 +39,7 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
         {!configurado ? (
           <div class="vazio">
             <h1>Sistema em preparação</h1>
-            <p>O painel ainda não está disponível. <a href="/">Voltar ao site</a></p>
+            <p>O painel ainda não está disponível. <a href={caminho('/')}>Voltar ao site</a></p>
           </div>
         ) : (
           <Fragment>
