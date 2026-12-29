@@ -184,6 +184,12 @@ Dentro do `index.html`:
   Acolhimento); a escolha ainda está pendente.
 - O dono quer receber **imagens** das telas ao longo do trabalho, sempre que fizer
   sentido.
+- **Feedback do dono (dez/2026) sobre a revisão de cores/textos:** "esperava resultados
+  melhores" — o visual ficou **sem impacto**, **mudou pouco** e **falta emoção/identidade
+  de igreja**. Próximas propostas devem ser **ousadas e transformadoras** (modo de criação
+  nova do Impeccable: direção + "mundo" visual + comps), mostradas como **prévia com
+  várias direções** antes de aplicar. A igreja **ainda não tem fotos nem logotipo** para
+  enviar: usar arte/ilustração própria (sem cruz).
 - **Identidade visual: a igreja NÃO usa a cruz como símbolo.** Nunca usar cruz em
   logo, ícone, favicon, fundo ou decoração. O arco pode ser usado com moderação; para a
   área restrita, a ideia do dono é uma **porta** (ex.: porta desenhada no centro do arco).
