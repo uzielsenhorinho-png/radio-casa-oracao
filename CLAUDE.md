@@ -121,12 +121,16 @@ Dentro do `index.html`:
 - Quando usar os agentes (assistentes) do oh-my-claudecode, **informar ao dono, no
   final, o que cada agente fez**, em linguagem simples.
 
-## Sistema novo (em construção no branch `nova-plataforma`)
+## Sistema novo (em construção — tudo no branch `main` desde dez/2026)
 
-- `apps/web/`: site público novo em Astro (visual da Proposta A). Ainda **não** publicado:
-  o site no ar continua sendo o `index.html` da raiz.
-- `supabase/`: banco de dados (migrações SQL + 89 testes de isolamento com pgTAP;
-  rodar com `supabase/tests/rodar.sh`).
+- Por pedido do dono, **todo o trabalho fica no branch `main`** (o `nova-plataforma` e o
+  `teste-oh-my-claudecode` foram juntados ao `main`; o plugin oh-my-claudecode também).
+- `apps/web/`: site público + painel novos em Astro (tema Claridade/Vigília). O site
+  principal no ar continua sendo `docs/index.html`; a **prévia** é gerada com
+  `npx astro build --base /previa` (com `PUBLIC_SUPABASE_URL` e
+  `PUBLIC_SUPABASE_ANON_KEY`) e copiada para `docs/previa/`.
+- `supabase/`: banco de dados (migrações SQL 000000..000600 + 344 testes pgTAP;
+  rodar com `supabase/tests/rodar.sh`). Todas aplicadas no projeto da igreja.
 - Projeto Supabase da igreja: **casa-oracao** (ref `hsovqkiazrnqcvclyrxy`, região São
   Paulo, plano grátis, organização "Atlas" do dono). Migrações da Fase 1 já aplicadas;
   cadastro aberto desligado; verificação em duas etapas (TOTP) habilitada; Security

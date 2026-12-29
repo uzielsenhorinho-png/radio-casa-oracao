@@ -2,9 +2,9 @@ name: web-ci
 
 on:
   push:
-    branches: [nova-plataforma]
+    branches: [main, nova-plataforma]
   pull_request:
-    branches: [nova-plataforma]
+    branches: [main, nova-plataforma]
 
 permissions:
   contents: read
