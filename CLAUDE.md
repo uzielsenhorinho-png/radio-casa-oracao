@@ -151,6 +151,11 @@ Dentro do `index.html`:
   Acolhimento); a escolha ainda está pendente.
 - O dono quer receber **imagens** das telas ao longo do trabalho, sempre que fizer
   sentido.
+- **Identidade visual: a igreja NÃO usa a cruz como símbolo.** Nunca usar cruz em
+  logo, ícone, favicon, fundo ou decoração. O arco pode ser usado com moderação; para a
+  área restrita, a ideia do dono é uma **porta** (ex.: porta desenhada no centro do arco).
+- O dono **não gostou da Proposta A** aplicada no site novo. Pediu para remodelar as
+  cores com base nos sistemas e sites pesquisados (referências externas).
 
 ## Informações passadas pelo dono
 
