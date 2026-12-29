@@ -2,7 +2,7 @@
 // Só o presbítero pode chamar. A chave service_role vem do ambiente da função.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 
-const ORIGENS = ["https://casadojesuscristo.com.br", "http://localhost:4321"];
+const ORIGENS = ["https://casadojesuscristo.com.br", "https://uzielsenhorinho-png.github.io", "http://localhost:4321"];
 // "presbitero" fica de fora de propósito: não se cria presbítero por aqui.
 const PAPEIS = ["pastor", "secretario", "tesoureiro", "lider", "midia", "obreiro", "membro"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

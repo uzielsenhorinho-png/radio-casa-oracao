@@ -55,6 +55,18 @@ O GitHub Pages está configurado para publicar a pasta **`docs/` do branch `main
 site, mudar em `docs/`. Entre nov e dez/2026 nenhuma atualização foi ao ar porque `docs/`
 não existia (builds do Pages falhando).
 
+### Endereço de desenvolvimento (dez/2026)
+
+O domínio **casadojesuscristo.com.br não funciona** ("servidor não encontrado": o DNS não
+aponta para o GitHub — domínio não registrado, vencido ou sem configuração; a confirmar
+com o dono). Por isso o `docs/CNAME` foi **retirado** e o site passou a responder no
+endereço do GitHub:
+- Site atual: https://uzielsenhorinho-png.github.io/radio-casa-oracao/
+- **Sistema novo (desenvolvimento):** https://uzielsenhorinho-png.github.io/radio-casa-oracao/previa/
+  (build: `npx astro build --site https://uzielsenhorinho-png.github.io --base /radio-casa-oracao/previa`).
+Quando o domínio for configurado (registros A do GitHub Pages + CNAME www), recolocar
+`docs/CNAME` e gerar a prévia de novo com `--base /previa`.
+
 ## Organização dos arquivos
 
 ```
