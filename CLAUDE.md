@@ -46,6 +46,15 @@ O site tem duas partes, tudo no mesmo arquivo:
   `index.html` direto pelo site do GitHub ("Add files via upload") no branch `main`.
   (A configuração do Pages em si fica no GitHub e não dá para confirmar pelo código.)
 
+## Publicação (IMPORTANTE)
+
+O GitHub Pages está configurado para publicar a pasta **`docs/` do branch `main`**
+(confirmado pelo log de build em dez/2026). **O que vai ao ar é o conteúdo de `docs/`**
+(`docs/index.html`, `docs/CNAME`, `docs/.nojekyll`, `docs/previa/`). Os arquivos da raiz
+(`index.html`, `CNAME`, `previa/`) são cópias antigas que não são publicadas; ao mudar o
+site, mudar em `docs/`. Entre nov e dez/2026 nenhuma atualização foi ao ar porque `docs/`
+não existia (builds do Pages falhando).
+
 ## Organização dos arquivos
 
 ```
@@ -166,7 +175,8 @@ Dentro do `index.html`:
 
 - **Congregações:** entre 6 e 20, contando a sede. Cidades citadas pelo dono (RS):
   Porto Alegre, Viamão, Alvorada, Canoas, Gravataí, Sapiranga, Estância Velha e uma
-  em **Santa Catarina** (cidade a confirmar). Qual é a sede e os endereços ainda não foram informados.
+  em **Santa Catarina** (cidade a confirmar). **A sede é em Alvorada** (já cadastrada
+  no banco como "Sede — Alvorada"). Os endereços ainda não foram informados.
 - **Dízimos e ofertas:** o sistema deve guardar **as duas coisas** — os totais por
   culto/mês **e** quanto cada pessoa contribuiu. Valor por pessoa é dado sensível:
   acesso restrito (tesouraria, pastor da congregação, presbítero), auditoria e LGPD.
@@ -175,6 +185,12 @@ Dentro do `index.html`:
 - **Rádio:** ainda **não transmite**; será preciso escolher um serviço de transmissão.
 - **Atas de reunião:** em cada reunião uma pessoa escreve a ata. O sistema deve
   **guardar as atas** e permitir **enviar a digitalização** (foto/PDF da ata em papel).
+  **Acesso às atas: somente o presbítero e a pessoa que escreveu a ata** (nem pastores,
+  nem pastor de região, nem obreiros). Só o presbítero aprova; aprovada, fica travada.
+  Quem escreve a ata é o **secretário** (confirmado pelo dono).
+  Quem **deixa de ser secretário perde o acesso** às atas (inclusive às que escreveu).
+  Secretário **não** precisa de verificação em 2 etapas por enquanto (só presbítero e
+  pastores precisam).
 - **Hierarquia (a confirmar):** no topo o **presbítero**; abaixo dele, um **pastor
   responsável por uma região** (grupo de congregações). Regiões, sede, responsável por
   congregação e quem nomeia quem ainda não foram informados.
