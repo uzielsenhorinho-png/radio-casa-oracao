@@ -14,8 +14,10 @@ O site tem duas partes, tudo no mesmo arquivo:
 1. **Site público** (para membros e visitantes): início com versículo, lista de
    congregações filtrada por cidade, galeria de fotos, seção "Sobre / Nossa missão",
    links de redes sociais (Instagram, YouTube, Facebook, WhatsApp, TikTok) e rodapé.
-2. **Área restrita** (aberta pelos endereços `#admin`, `#pastor` ou `#obreiro` no fim do
-   link), com login e painéis diferentes por tipo de usuário:
+2. **Área restrita — RETIRADA DO AR em dezembro de 2026** por decisão do dono, por ser
+   insegura (login só no navegador, senhas no código). Ela existia até o commit
+   `f46a642` (consultar o histórico do git se precisar de referência) e será refeita no
+   sistema novo. Como funcionava:
    - **Admin**: escalas, avisos, obreiros, programação, congregações, informações da
      igreja, visual, usuários, alterar senha e relatórios financeiros de todas as filiais
      (com gráfico).
@@ -30,9 +32,9 @@ O site tem duas partes, tudo no mesmo arquivo:
 - Um único arquivo **HTML** (`index.html`, ~2.400 linhas) com CSS e JavaScript puros
   dentro dele. Não há framework, não há etapa de "build", não há `package.json`.
 - Fontes do Google Fonts (Cormorant Garamond e Jost).
-- Chart.js 4.4.0 (carregado do cdnjs) só para o gráfico financeiro do admin.
-- **Todos os dados são salvos no `localStorage` do navegador** (chave `casaoracao_v3`).
-  Não existe servidor nem banco de dados.
+- Desde a retirada da área restrita, o conteúdo do site público fica fixo no objeto
+  `DADOS` dentro do `index.html` (nome, versículo, Instagram, lista de congregações).
+  Não existe servidor nem banco de dados (o sistema novo usará Supabase; ver Decisões).
 
 ## Como rodar, testar e publicar
 
@@ -72,6 +74,10 @@ Dentro do `index.html`:
 - Proteção básica contra código malicioso nos textos (função `sanitizar`).
 
 ## O que parece incompleto ou com problema
+
+> Situação após a retirada da área restrita (dezembro de 2026): os itens 1, 2, 6 e 7
+> abaixo deixaram de valer para o site no ar, mas as senhas antigas continuam no
+> histórico do git e devem ser consideradas vazadas (nunca reutilizá-las).
 
 1. **Os dados não são compartilhados entre pessoas.** Como tudo fica no `localStorage`,
    o que o admin/marketing muda (fotos, congregações, avisos, escalas, financeiro...)
