@@ -46,6 +46,15 @@ O site tem duas partes, tudo no mesmo arquivo:
   `index.html` direto pelo site do GitHub ("Add files via upload") no branch `main`.
   (A configuração do Pages em si fica no GitHub e não dá para confirmar pelo código.)
 
+## Publicação (IMPORTANTE)
+
+O GitHub Pages está configurado para publicar a pasta **`docs/` do branch `main`**
+(confirmado pelo log de build em dez/2026). **O que vai ao ar é o conteúdo de `docs/`**
+(`docs/index.html`, `docs/CNAME`, `docs/.nojekyll`, `docs/previa/`). Os arquivos da raiz
+(`index.html`, `CNAME`, `previa/`) são cópias antigas que não são publicadas; ao mudar o
+site, mudar em `docs/`. Entre nov e dez/2026 nenhuma atualização foi ao ar porque `docs/`
+não existia (builds do Pages falhando).
+
 ## Organização dos arquivos
 
 ```
