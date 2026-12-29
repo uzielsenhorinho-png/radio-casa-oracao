@@ -8,10 +8,11 @@
 | `migrations/20261229000100_funcoes_privadas.sql` | Move as funções de permissão para o schema `privado`. |
 | `migrations/20261229000200_regioes_cargos.sql` | Regiões, pastor de região, cargos e `meu_acesso()`. |
 | `migrations/20261229000300_atas.sql` | Atas de reunião, digitalizações e bucket privado `atas`. |
+| `migrations/20261229000400_exigir_aal2.sql` | O banco exige a verificação em 2 etapas (`aal2`) de quem tem poder administrativo. |
 | `functions/convidar-pessoa/` | Edge Function de convite (só presbítero). |
 | `tests/_stub_supabase.sql` | Imitação mínima do Supabase para testar localmente. **Nunca aplicar no projeto real.** |
 | `tests/_dados.sql` | Pessoas e congregações fictícias dos testes. |
-| `tests/01..06_*.sql` | Testes pgTAP que provam o isolamento. |
+| `tests/01..07_*.sql` | Testes pgTAP que provam o isolamento. |
 | `tests/rodar.sh` | Cria um Postgres descartável, aplica tudo e roda os testes. |
 
 Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/tests/rodar.sh`.
@@ -29,6 +30,16 @@ Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/t
 
 Tesoureiro e líder já existem como funções, mas ainda não têm poder extra. Não há nada de financeiro nesta fase.
 
+## Verificação em 2 etapas (exigida pelo banco)
+
+O login só com senha é `aal1`; depois do código do aplicativo, `aal2`. Sem `aal2`:
+
+- **Presbítero, pastor e pastor de região** não exercem poder administrativo (escrever ou ler dados administrativos, aprovar atas, ler a auditoria, criar vínculos, gerenciar regiões, cargos e congregações, mexer em escalas de outros). Vale também para o que viria de outra função acumulada (secretário ou mídia), em qualquer congregação.
+- **Secretário e mídia** que não são presbítero nem pastor **não precisam** de 2 etapas, para não travar quem só tem senha. A senha é a única proteção dessas contas.
+- **O que é da própria pessoa** continua funcionando: ler os avisos e escalas destinados a ela, confirmar a própria escala, `meu_acesso()`, e o autor ler, editar e anexar na própria ata não aprovada. Como membro, também lê congregações e cultos da sua congregação.
+
+No código: `privado.sessao_forte()`, `privado.precisa_2_etapas()` e `privado.sessao_suficiente()`. Ao criar regra nova: poder de presbítero usa `privado.e_presbitero()` (já exige `aal2`); de gestor, `privado.administra()`; qualquer outra concessão por papel precisa de `privado.sessao_suficiente()`. `privado.tem_papel*` sozinhas **não** olham o `aal`.
+
 ## Tabelas novas
 
 | Tabela | Lê | Escreve |
@@ -39,7 +50,7 @@ Tesoureiro e líder já existem como funções, mas ainda não têm poder extra.
 | `cargos` | logados | presbítero |
 | `pessoa_cargos` | a própria pessoa e quem administra a congregação | quem administra a congregação |
 
-`public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `e_presbitero`, `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.
+`public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `aal` (nível da sessão), `precisa_2_etapas`, `e_presbitero` (diz quem a pessoa é, mesmo em `aal1`), `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.
 
 ## Atas de reunião
 
@@ -67,7 +78,7 @@ Função de convite: `supabase functions deploy convidar-pessoa` (ver `functions
 
 1. Criar o projeto em supabase.com.
 2. No computador, com a Supabase CLI: `supabase init` (só na primeira vez), `supabase login`, `supabase link --project-ref <id-do-projeto>`, `supabase db push`.
-3. No painel, em Authentication: desligar o cadastro aberto (as pessoas entram por convite) e exigir senha forte; ligar verificação em duas etapas para presbítero e pastores.
+3. No painel, em Authentication: desligar o cadastro aberto (as pessoas entram por convite) e exigir senha forte; ligar a verificação em duas etapas (TOTP); sem ela, presbítero e pastores não conseguem administrar nada.
 4. Criar o primeiro presbítero: convidar o usuário pelo painel e, no SQL Editor, rodar (trocando os valores):
 
 ```sql
@@ -88,7 +99,7 @@ insert into public.vinculos (perfil_id, congregacao_id, papel)
 
 ## Diferenças entre o teste local e o Supabase real
 
-- `auth.uid()` do teste lê só `request.jwt.claim.sub`; o real também lê `request.jwt.claims`.
+- `auth.uid()` do teste lê só `request.jwt.claim.sub`; o real também lê `request.jwt.claims`. `auth.jwt()` do teste lê `request.jwt.claims` (o teste define só o `aal`).
 - `auth.users` do teste tem só `id` e `email`.
 - O papel `dono` imita o `postgres` do Supabase (não superusuário, com `BYPASSRLS`). As funções de permissão dependem desse `BYPASSRLS`.
 - Não há API (PostgREST), login, Storage nem Realtime no teste.

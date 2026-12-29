@@ -20,10 +20,10 @@ select results_eq($$ select public, file_size_limit from storage.buckets where i
   $$ values (false, 20971520::bigint) $$, 'bucket privado com limite de 20 MB');
 
 -- Quem não pode criar
-select pg_temp.como('02');
+select pg_temp.como('02', 'aal2');
 select throws_ok($$ insert into atas (congregacao_id, titulo, tipo, data_reuniao) values
   ('a0000000-0000-0000-0000-000000000000', 'x', 'x', '2027-01-04') $$, '42501', null, 'pastor não cria ata');
-select pg_temp.como('08');
+select pg_temp.como('08', 'aal2');
 select throws_ok($$ insert into atas (congregacao_id, titulo, tipo, data_reuniao) values
   ('a0000000-0000-0000-0000-000000000000', 'x', 'x', '2027-01-04') $$, '42501', null, 'pastor de região não cria ata');
 
@@ -73,7 +73,7 @@ select is_empty($$ delete from atas returning 1 $$, 'autor não apaga ata');
 -- Ninguém mais lê: pastor, pastor de região, outro secretário, obreiro, membro
 create function pg_temp.sem_acesso(n text, quem text) returns setof text language plpgsql as $f$
 begin
-  perform pg_temp.como(n);
+  perform pg_temp.como(n, 'aal2');
   return next is_empty('select 1 from public.atas', quem || ' não lê ata');
   return next is_empty('select 1 from public.ata_arquivos', quem || ' não lê anexos');
   return next is_empty('select 1 from storage.objects', quem || ' não lê arquivos');
@@ -90,7 +90,7 @@ select pg_temp.sem_acesso('04', 'obreiro');
 select pg_temp.sem_acesso('10', 'membro');
 
 -- Presbítero lê tudo e aprova
-select pg_temp.como('01');
+select pg_temp.como('01', 'aal2');
 select results_eq($$ select titulo from atas order by titulo $$, $$ values ('Ata A'), ('Ata B') $$, 'presbítero lê todas');
 select is((select count(*) from storage.objects)::int, 2, 'presbítero lê todos os arquivos');
 select isnt_empty($$ update atas set aprovada = true where titulo = 'Ata A' returning 1 $$, 'presbítero aprova');
@@ -115,7 +115,7 @@ select throws_ok($$ insert into ata_arquivos (ata_id, caminho_storage, nome_orig
 select isnt_empty($$ select 1 from storage.objects $$, 'ata aprovada continua legível pelo autor');
 
 -- Presbítero reabre
-select pg_temp.como('01');
+select pg_temp.como('01', 'aal2');
 select isnt_empty($$ update atas set aprovada = false where titulo = 'Ata A' returning 1 $$, 'presbítero reabre');
 select results_eq($$ select aprovada_por, aprovada_em from atas where titulo = 'Ata A' $$,
   $$ values (null::uuid, null::timestamptz) $$, 'reabrir limpa a aprovação');
@@ -143,7 +143,7 @@ select throws_ok($$ select privado.acessa_ata('ab000000-0000-0000-0000-000000000
   '42501', null, 'anon não chama as funções de ata');
 
 -- Presbítero apaga; fica na auditoria
-select pg_temp.como('01');
+select pg_temp.como('01', 'aal2');
 select isnt_empty($$ delete from atas where titulo = 'Ata B' returning 1 $$, 'presbítero apaga ata');
 select isnt_empty($$ select 1 from auditoria where tabela = 'atas' and acao = 'DELETE' $$, 'exclusão fica na auditoria');
 select isnt_empty($$ select 1 from auditoria where tabela = 'ata_arquivos' and acao = 'DELETE' $$, 'anexo removido fica na auditoria');

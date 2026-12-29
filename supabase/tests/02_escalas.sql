@@ -30,7 +30,7 @@ select ok((select respondido_em is not null from escala_participantes where perf
 select pg_temp.como('06');  -- obreiro B
 select results_eq($$ select titulo from escalas $$, $$ values ('Escala B') $$, 'obreiro B não vê escalas da A');
 
-select pg_temp.como('08');  -- logado sem vínculo
+select pg_temp.como('08', 'aal2');  -- logado sem vínculo
 select is_empty($$ select 1 from escalas $$, 'sem vínculo não vê escalas');
 
 reset role;

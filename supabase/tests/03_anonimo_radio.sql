@@ -19,7 +19,7 @@ select throws_ok($$ insert into avisos (titulo, texto, publico) values ('x','x',
 select throws_ok($$ update config_site set valor = '"x"' $$, '42501', null, 'anon não altera o site');
 select throws_ok('select privado.e_presbitero()', '42501', null, 'anon não executa funções internas');
 
-select pg_temp.como('02');  -- pastor não é mídia
+select pg_temp.como('02', 'aal2');  -- pastor não é mídia
 select throws_ok($$ insert into radio_programas (titulo, dia_semana, hora_inicio) values ('x',1,'10:00') $$,
   '42501', null, 'pastor não cria programa de rádio');
 select is_empty($$ update config_site set valor = '"x"' returning 1 $$, 'pastor não altera o site');

@@ -4,7 +4,7 @@ begin;
 set local search_path = public, extensions;
 select plan(27);
 
-select pg_temp.como('02');  -- pastor A
+select pg_temp.como('02', 'aal2');  -- pastor A
 select is_empty($$ select 1 from avisos where titulo = 'B interno' $$, 'pastor A não lê aviso da B');
 select is_empty($$ select 1 from cultos where titulo = 'Reunião interna B' $$, 'pastor A não lê agenda interna da B');
 select is_empty($$ select 1 from escalas where congregacao_id::text like 'b%' $$, 'pastor A não lê escala da B');
@@ -46,7 +46,7 @@ select results_eq($$ select titulo from avisos order by titulo collate "C" $$,
 select throws_ok($$ insert into avisos (congregacao_id, titulo, texto) values ('a0000000-0000-0000-0000-000000000000','x','x') $$,
   '42501', null, 'membro não cria aviso');
 
-select pg_temp.como('01');  -- presbítero
+select pg_temp.como('01', 'aal2');  -- presbítero
 select is((select count(*) from escalas)::int, 3, 'presbítero vê escalas de todas');
 select is((select count(*) from congregacoes)::int, 2, 'presbítero vê todas as congregações');
 select lives_ok($$ insert into avisos (titulo, texto) values ('do presbítero','x') $$, 'presbítero cria aviso geral');

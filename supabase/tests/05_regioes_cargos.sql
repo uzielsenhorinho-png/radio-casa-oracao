@@ -20,7 +20,7 @@ insert into vinculos_regiao (perfil_id, regiao_id) values
   ('00000000-0000-0000-0000-000000000008', '10000000-0000-0000-0000-000000000000');
 
 -- Pastor de região: administra a sua região
-select pg_temp.como('08');
+select pg_temp.como('08', 'aal2');
 select isnt_empty($$ select 1 from congregacoes where nome = 'Congregação C' $$, 'pastor de região vê congregação não publicada da região');
 select isnt_empty($$ update congregacoes set endereco = 'Rua 9' where nome = 'Congregação C' returning 1 $$, 'altera congregação da região');
 select isnt_empty($$ update cultos set titulo = 'Interno C novo' where titulo = 'Interno C' returning 1 $$, 'altera agenda interna da região');
@@ -44,12 +44,12 @@ select throws_ok($$ insert into vinculos (perfil_id, congregacao_id, papel) valu
 select throws_ok($$ update congregacoes set regiao_id = '20000000-0000-0000-0000-000000000000' where nome = 'Congregação A' $$,
   '42501', null, 'não muda a região de uma congregação');
 
-select pg_temp.como('03');  -- pastor B
+select pg_temp.como('03', 'aal2');  -- pastor B
 select throws_ok($$ update congregacoes set regiao_id = '10000000-0000-0000-0000-000000000000' where nome = 'Congregação B' $$,
   '42501', null, 'pastor não muda a própria região');
 
 -- Não-presbítero não edita cargos nem regiões
-select pg_temp.como('02');
+select pg_temp.como('02', 'aal2');
 select throws_ok($$ insert into cargos (nome) values ('x') $$, '42501', null, 'pastor não cria cargo');
 select is_empty($$ update cargos set nome = 'x' returning 1 $$, 'pastor não altera cargo');
 select is_empty($$ delete from cargos returning 1 $$, 'pastor não apaga cargo');
@@ -68,7 +68,7 @@ select throws_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_
 select throws_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
   select '00000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Portaria' $$,
   '42501', null, 'pastor não dá cargo a quem não é da congregação');
-select pg_temp.como('08');
+select pg_temp.como('08', 'aal2');
 select lives_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
   select '00000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Conselheira' $$,
   'pastor de região atribui cargo na região');
@@ -79,25 +79,26 @@ select is_empty($$ delete from pessoa_cargos returning 1 $$, 'pessoa não remove
 select throws_ok($$ insert into pessoa_cargos (perfil_id, congregacao_id, cargo_id)
   select '00000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000000', id from cargos where nome = 'Tesouraria' $$,
   '42501', null, 'pessoa não se atribui cargo');
-select pg_temp.como('02');
+select pg_temp.como('02', 'aal2');
 select is((select count(*) from pessoa_cargos)::int, 2, 'administrador lê os cargos da congregação');
-select pg_temp.como('03');
+select pg_temp.como('03', 'aal2');
 select is_empty($$ select 1 from pessoa_cargos $$, 'pastor de outra congregação não lê');
 
 -- meu_acesso
 select pg_temp.como('04');
 select is(meu_acesso(), jsonb_build_object(
     'nome', 'Pessoa 04', 'ativo', true, 'e_presbitero', false,
+    'aal', 'aal1', 'precisa_2_etapas', false,
     'congregacoes', '[{"congregacao_id":"a0000000-0000-0000-0000-000000000000","congregacao_nome":"Congregação A","papel":"obreiro"}]'::jsonb,
     'regioes', '[]'::jsonb,
     'cargos', (select jsonb_build_array(jsonb_build_object('cargo_id', id, 'cargo_nome', nome,
                  'congregacao_id', 'a0000000-0000-0000-0000-000000000000', 'congregacao_nome', 'Congregação A'))
                from cargos where nome = 'Portaria')),
   'meu_acesso devolve exatamente os dados do próprio usuário');
-select pg_temp.como('08');
+select pg_temp.como('08', 'aal2');
 select is(meu_acesso() -> 'regioes', '[{"regiao_id":"10000000-0000-0000-0000-000000000000","regiao_nome":"Norte"}]'::jsonb,
   'meu_acesso lista a região do pastor');
-select pg_temp.como('01');
+select pg_temp.como('01', 'aal2');
 select is(meu_acesso() ->> 'e_presbitero', 'true', 'meu_acesso marca o presbítero');
 select throws_ok($$ insert into vinculos_regiao (perfil_id, regiao_id) values ('00000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000000') $$,
   '42501', null, 'presbítero não cria o próprio vínculo de região');
@@ -111,13 +112,13 @@ select throws_ok('select 1 from cargos', '42501', null, 'anon não lê cargos');
 -- Região desativada ou perfil inativo tiram o poder
 reset role;
 update regioes set ativa = false where nome = 'Norte';
-select pg_temp.como('08');
+select pg_temp.como('08', 'aal2');
 select is_empty($$ update congregacoes set endereco = 'y' where nome in ('Congregação A', 'Congregação C') returning 1 $$,
   'região desativada não dá poder');
 reset role;
 update regioes set ativa = true where nome = 'Norte';
 update perfis set ativo = false where id = '00000000-0000-0000-0000-000000000008';
-select pg_temp.como('08');
+select pg_temp.como('08', 'aal2');
 select is_empty($$ update congregacoes set endereco = 'y' where nome in ('Congregação A', 'Congregação C') returning 1 $$,
   'pastor de região inativo não administra');
 select is(meu_acesso() -> 'regioes', '[]'::jsonb, 'perfil inativo não recebe listas');

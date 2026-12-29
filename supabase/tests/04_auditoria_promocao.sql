@@ -5,7 +5,7 @@ set local search_path = public, extensions;
 select plan(24);
 
 -- Promoção indevida
-select pg_temp.como('08');  -- logado sem vínculo
+select pg_temp.como('08', 'aal2');  -- logado sem vínculo
 select throws_ok($$ insert into vinculos (perfil_id, congregacao_id, papel) values ('00000000-0000-0000-0000-000000000008','a0000000-0000-0000-0000-000000000000','presbitero') $$,
   '42501', null, 'sem vínculo não se promove');
 select is_empty($$ select 1 from avisos where not publico $$, 'sem vínculo não lê avisos internos');
@@ -15,7 +15,7 @@ select is_empty($$ delete from vinculos returning 1 $$, 'obreiro não apaga vín
 select throws_ok($$ update perfis set ativo = false where id = '00000000-0000-0000-0000-000000000004' $$,
   '42501', null, 'ninguém muda o próprio "ativo"');
 select lives_ok($$ update perfis set nome = 'Novo nome' where id = '00000000-0000-0000-0000-000000000004' $$, 'pessoa altera o próprio nome');
-select pg_temp.como('02');
+select pg_temp.como('02', 'aal2');
 select throws_ok($$ insert into vinculos (perfil_id, congregacao_id, papel) values ('00000000-0000-0000-0000-000000000002','a0000000-0000-0000-0000-000000000000','presbitero') $$,
   '42501', null, 'pastor não se promove');
 select throws_ok($$ insert into vinculos (perfil_id, congregacao_id, papel) values ('00000000-0000-0000-0000-000000000008','a0000000-0000-0000-0000-000000000000','obreiro') $$,
@@ -24,7 +24,7 @@ select pg_temp.como('11');  -- conta nova
 select throws_ok($$ insert into perfis (id, nome) values ('00000000-0000-0000-0000-000000000099','falso') $$,
   '42501', null, 'não cria perfil em nome de outro');
 select lives_ok($$ insert into perfis (id, nome) values ('00000000-0000-0000-0000-000000000011','Eu') $$, 'cria o próprio perfil');
-select pg_temp.como('01');
+select pg_temp.como('01', 'aal2');
 select throws_ok($$ insert into vinculos (perfil_id, congregacao_id, papel) values ('00000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000000','pastor') $$,
   '42501', null, 'nem o presbítero insere o próprio vínculo');
 select lives_ok($$ insert into vinculos (perfil_id, congregacao_id, papel) values ('00000000-0000-0000-0000-000000000008','a0000000-0000-0000-0000-000000000000','obreiro') $$,
@@ -42,7 +42,7 @@ select isnt_empty($$ select 1 from auditoria where acao = 'DELETE' and antes->>'
 select throws_ok($$ update auditoria set acao = 'x' $$, '42501', null, 'presbítero não altera auditoria');
 select throws_ok($$ delete from auditoria $$, '42501', null, 'presbítero não apaga auditoria');
 select throws_ok($$ insert into auditoria (tabela, acao) values ('x','x') $$, '42501', null, 'presbítero não forja auditoria');
-select pg_temp.como('02');
+select pg_temp.como('02', 'aal2');
 select is_empty($$ select 1 from auditoria $$, 'pastor não lê auditoria');
 
 reset role;

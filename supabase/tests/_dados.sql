@@ -38,10 +38,13 @@ insert into public.radio_programas (titulo, dia_semana, hora_inicio, ativo) valu
 insert into public.config_site (chave, valor) values ('cor', '"azul"');
 
 -- Atalho: passar a agir como a pessoa NN (somente dentro da transação do teste).
-create function pg_temp.como(n text) returns void language sql as $$
+-- nivel: 'aal1' = só senha; 'aal2' = passou pela verificação em 2 etapas.
+create function pg_temp.como(n text, nivel text default 'aal1') returns void language sql as $$
   select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000' || n, true),
+         set_config('request.jwt.claims', jsonb_build_object('aal', nivel)::text, true),
          set_config('role', 'authenticated', true);
 $$;
 create function pg_temp.anonimo() returns void language sql as $$
-  select set_config('request.jwt.claim.sub', '', true), set_config('role', 'anon', true);
+  select set_config('request.jwt.claim.sub', '', true),
+         set_config('request.jwt.claims', '', true), set_config('role', 'anon', true);
 $$;
