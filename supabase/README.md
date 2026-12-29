@@ -7,10 +7,11 @@
 | `migrations/20261229000000_fase1.sql` | Cria tabelas, funções de permissão, regras de acesso (RLS) e auditoria. |
 | `migrations/20261229000100_funcoes_privadas.sql` | Move as funções de permissão para o schema `privado`. |
 | `migrations/20261229000200_regioes_cargos.sql` | Regiões, pastor de região, cargos e `meu_acesso()`. |
+| `migrations/20261229000300_atas.sql` | Atas de reunião, digitalizações e bucket privado `atas`. |
 | `functions/convidar-pessoa/` | Edge Function de convite (só presbítero). |
 | `tests/_stub_supabase.sql` | Imitação mínima do Supabase para testar localmente. **Nunca aplicar no projeto real.** |
 | `tests/_dados.sql` | Pessoas e congregações fictícias dos testes. |
-| `tests/01..05_*.sql` | Testes pgTAP que provam o isolamento. |
+| `tests/01..06_*.sql` | Testes pgTAP que provam o isolamento. |
 | `tests/rodar.sh` | Cria um Postgres descartável, aplica tudo e roda os testes. |
 
 Testar: `apt-get install postgresql-16 postgresql-16-pgtap` e depois `supabase/tests/rodar.sh`.
@@ -39,6 +40,26 @@ Tesoureiro e líder já existem como funções, mas ainda não têm poder extra.
 | `pessoa_cargos` | a própria pessoa e quem administra a congregação | quem administra a congregação |
 
 `public.meu_acesso()` (só logados) devolve em JSON os dados do próprio usuário: `nome`, `ativo`, `e_presbitero`, `congregacoes`, `regioes` e `cargos`. Serve para montar o menu; quem protege os dados é o RLS. O "Security Advisor" pode apontar essa função por ser `security definer` exposta: é intencional.
+
+## Atas de reunião
+
+Tabelas `atas` (a ata) e `ata_arquivos` (fotos/PDF do papel). Arquivos no bucket privado `atas`: até 20 MB cada; PDF, JPEG, PNG, WebP ou HEIC.
+
+**Só o presbítero e quem escreveu a ata têm acesso** (regra do dono). Pastores, pastores de região, outros secretários, obreiros, membros e visitantes não veem nada.
+
+| Ação | Quem |
+|---|---|
+| Criar | secretário da congregação ou presbítero |
+| Ler, editar, anexar e remover anexo | o autor e o presbítero |
+| Aprovar e reabrir | só presbítero |
+| Apagar ata | só presbítero, e só se não estiver aprovada (reabrir antes) |
+
+Ata aprovada fica travada: não muda o conteúdo nem os arquivos. O autor não pode ser trocado, e mantém o acesso enquanto o perfil estiver ativo, mesmo que deixe de ser secretário. A auditoria guarda cópia das atas, visível só ao presbítero. Uma congregação com atas não pode ser apagada (desative-a).
+
+Para a tela:
+- Enviar para `<congregacao_id>/<ata_id>/<arquivo>` (sem subpastas, sem `upsert`) e depois gravar a linha em `ata_arquivos` com o mesmo caminho.
+- Mostrar arquivos por link temporário (`createSignedUrl`); o bucket não é público. Quem receber o link abre o arquivo até ele vencer.
+- Ao apagar uma ata ou anexo, remover **antes** o arquivo pela API do Storage. O banco não apaga o arquivo sozinho.
 
 Função de convite: `supabase functions deploy convidar-pessoa` (ver `functions/convidar-pessoa/README.md`).
 
@@ -70,7 +91,8 @@ insert into public.vinculos (perfil_id, congregacao_id, papel)
 - `auth.uid()` do teste lê só `request.jwt.claim.sub`; o real também lê `request.jwt.claims`.
 - `auth.users` do teste tem só `id` e `email`.
 - O papel `dono` imita o `postgres` do Supabase (não superusuário, com `BYPASSRLS`). As funções de permissão dependem desse `BYPASSRLS`.
-- Não há API (PostgREST), login, Storage nem Realtime no teste. Depois do `db push`, vale conferir o "Security Advisor" do painel e repetir um teste pela API com usuários reais.
+- Não há API (PostgREST), login, Storage nem Realtime no teste.
+- O `storage` do teste é só uma imitação (tabelas `buckets` e `objects` e `foldername`): prova as políticas, mas não o envio de arquivos, o limite de tamanho, os tipos permitidos nem os links temporários. O real tem mais colunas, o dono das tabelas é outro (`supabase_storage_admin`) e não deixa apagar de `storage.objects` por SQL direto, só pela API. Depois do `db push`, vale conferir o "Security Advisor" do painel e repetir um teste pela API com usuários reais.
 
 ## Para decidir
 
