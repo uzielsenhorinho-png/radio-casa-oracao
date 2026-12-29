@@ -112,6 +112,22 @@ Dentro do `index.html`:
 - Quando usar os agentes (assistentes) do oh-my-claudecode, **informar ao dono, no
   final, o que cada agente fez**, em linguagem simples.
 
+## Sistema novo (em construção no branch `nova-plataforma`)
+
+- `apps/web/`: site público novo em Astro (visual da Proposta A). Ainda **não** publicado:
+  o site no ar continua sendo o `index.html` da raiz.
+- `supabase/`: banco de dados (migrações SQL + 89 testes de isolamento com pgTAP;
+  rodar com `supabase/tests/rodar.sh`).
+- Projeto Supabase da igreja: **casa-oracao** (ref `hsovqkiazrnqcvclyrxy`, região São
+  Paulo, plano grátis, organização "Atlas" do dono). Migrações da Fase 1 já aplicadas;
+  cadastro aberto desligado; verificação em duas etapas (TOTP) habilitada; Security
+  Advisor sem avisos. Os outros projetos da organização (Atlas, atlas-teste) são de
+  outro trabalho: **não mexer**.
+- A senha do banco não está guardada em lugar nenhum do projeto; se precisar, o dono
+  redefine no painel do Supabase. As migrações são aplicadas pela API de gestão do
+  Supabase com a credencial salva no ambiente (nunca no git).
+- Plano grátis "dorme" após ~7 dias sem uso: o dono disse que depois cuida do plano.
+
 ## Decisões do dono
 
 - **Remodelar todo o projeto** (decidido em novembro de 2026).
