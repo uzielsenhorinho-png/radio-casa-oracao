@@ -9,7 +9,7 @@ const TEMA_PADRAO = 'claridade';
 export const temas = {
   oliveira: { nome: 'Oliveira', corNavegador: '#1f3a2e' },
   claridade: { nome: 'Claridade', corNavegador: '#ffffff' },
-  vigilia: { nome: 'Vigília', corNavegador: '#0e0f12' },
+  vigilia: { nome: 'Vigília', corNavegador: '#11100f' },
 } as const;
 
 export type Tema = keyof typeof temas;

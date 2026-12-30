@@ -18,7 +18,7 @@
     border: 1px solid var(--cor-borda); border-radius: var(--raio-botao);
     transition: background-color .2s, transform .15s;
   }
-  .modo:hover { background: var(--cor-fundo-alt); }
+  @media (hover: hover) { .modo:hover { background: var(--cor-superficie-hover); } }
   .modo:active { transform: scale(.95); }
   svg { width: 20px; height: 20px; }
   .sol, :global([data-modo='escuro']) .lua { display: none; }

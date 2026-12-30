@@ -37,7 +37,7 @@ async function ir(ctx: Contexto, para: string, recado?: string) {
   await ctx.recarregar(recado);
   window.scrollTo(0, 0);
 }
-const podeSair = () => !sujo || window.confirm('Há alterações que não foram salvas. Sair mesmo assim?');
+const podeSair = () => !sujo || window.confirm('Você tem alterações que não foram salvas. Sair assim mesmo?');
 
 export const atas: Desenhar = async (ctx) => {
   if (!ouvindo) {
@@ -75,7 +75,7 @@ export const atas: Desenhar = async (ctx) => {
   if (aberta) {
     history.replaceState(null, '', location.pathname);
     aberta = '';
-    avisar('Essa ata não existe ou você não tem acesso a ela.', true);
+    avisar('Essa ata não existe mais ou não está no seu acesso.', true);
   }
   lista(ctx, todas, congs, ondeCriar.length > 0, nomeCong);
 };
@@ -84,9 +84,9 @@ function lista(ctx: Contexto, todas: Ata[], congs: Congregacao[], podeCriar: boo
   const { alvo, topo, acesso } = ctx;
   if (podeCriar) topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => void ir(ctx, 'nova') }, 'Nova ata'));
   const quemVe = h('p', { class: 'suave reservado' }, acesso.e_presbitero
-    ? 'Cada ata é vista só por você (presbítero) e por quem a escreveu.'
-    : 'Aqui aparecem só as atas que você escreveu. Além de você, só o presbítero as vê.');
-  if (!todas.length) return alvo.replaceChildren(quemVe, vazio('Nenhuma ata por aqui', podeCriar ? 'Toque em "Nova ata" para registrar a primeira reunião.' : 'Quando houver uma ata sua, ela aparece aqui.'));
+    ? 'Cada ata é vista somente por você (presbítero) e por quem a escreveu.'
+    : 'Aqui aparecem as atas que você escreveu. Além de você, somente o presbítero pode vê-las.');
+  if (!todas.length) return alvo.replaceChildren(quemVe, vazio('Nenhuma ata por enquanto', podeCriar ? 'Use o botão "Nova ata" para registrar a primeira reunião.' : 'Quando houver uma ata sua, ela aparecerá aqui.'));
 
   const busca = h('input', { type: 'search', placeholder: 'Título ou data (ex.: 12/2026)', value: filtroBusca });
   const comAta = congs.filter((c) => todas.some((a) => a.congregacao_id === c.id));
@@ -131,7 +131,7 @@ function lista(ctx: Contexto, todas: Ata[], congs: Congregacao[], podeCriar: boo
   busca.addEventListener('input', filtrar);
   porCong?.addEventListener('change', filtrar);
   alvo.replaceChildren(quemVe,
-    h('div', { class: 'filtros' }, campo('Buscar', busca), porCong && campo('Congregação', porCong)),
+    h('div', { class: 'filtros' }, campo('Procurar ata', busca), porCong && campo('Congregação', porCong)),
     h('ul', { class: 'lista' }, itens.map((i) => i.li)),
     nada);
   filtrar();
@@ -155,26 +155,27 @@ function formulario(ctx: Contexto, ata: Ata | null, ondeCriar: Congregacao[], no
       opcoes([{ valor: '', rotulo: 'Escolha…' }, ...ondeCriar.map((c) => ({ valor: c.id, rotulo: c.nome }))])));
 
   const retorno = h('p', { class: 'retorno', role: 'alert' });
-  const salvar = h('button', { type: 'submit', class: 'botao' }, ata ? 'Salvar alterações' : 'Salvar e anexar arquivos');
+  const salvar = h('button', { type: 'submit', class: 'botao' }, ata ? 'Salvar alterações' : 'Salvar e enviar a foto da ata');
   const estado = h('span', { class: 'suave', role: 'status' });
   const grupo = h('fieldset', {},
     onde,
     campo('Título', h('input', { name: 'titulo', required: true, maxlength: 160, value: ata?.titulo ?? '', placeholder: 'Ex.: Reunião de obreiros de dezembro' })),
     h('div', { class: 'dupla' },
-      campo('Tipo', tipo),
+      campo('Tipo de reunião', tipo),
       campo('Data da reunião', h('input', { name: 'data_reuniao', type: 'date', required: true, value: ata?.data_reuniao ?? hojeIso() }))),
     qual,
     campo('Local (opcional)', h('input', { name: 'local', maxlength: 160, value: ata?.local ?? '' })),
-    campo('Participantes (opcional)', h('textarea', { name: 'participantes', rows: 3, value: ata?.participantes ?? '' }), 'Um nome por linha, ou separados por vírgula.'),
-    campo('Texto da ata', h('textarea', { name: 'texto', rows: 14, value: ata?.texto ?? '' }), 'Pode deixar em branco e anexar só a foto do papel.'));
+    campo('Participantes (opcional)', h('textarea', { name: 'participantes', rows: 3, value: ata?.participantes ?? '' }), 'Escreva um nome por linha ou separe por vírgulas.'),
+    campo('Texto da ata', h('textarea', { name: 'texto', rows: 14, value: ata?.texto ?? '' }), 'Se preferir, deixe em branco e envie só a foto da ata em papel.'));
   const form = h('form', { class: 'cartao ata-form' },
     grupo, retorno,
     h('div', { class: 'ata-salvar' }, estado, salvar));
-  form.addEventListener('input', () => { sujo = true; estado.textContent = 'Alterações não salvas'; });
+  form.addEventListener('input', () => { sujo = true; estado.textContent = 'Há alterações para salvar'; });
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     const f = new FormData(form);
     grupo.disabled = salvar.disabled = true;
+    salvar.setAttribute('aria-busy', 'true');
     retorno.textContent = '';
     avisar('');
     try {
@@ -195,37 +196,39 @@ function formulario(ctx: Contexto, ata: Ata | null, ondeCriar: Congregacao[], no
       } else {
         const id = crypto.randomUUID();
         dados(await sb.from('atas').insert({ id, congregacao_id: texto(f, 'congregacao_id'), ...campos }).select('id'));
-        await ir(ctx, id, 'Ata salva. Agora você pode anexar a foto ou o PDF.');
+        await ir(ctx, id, 'Ata salva. Agora você pode enviar a foto ou o PDF.');
       }
     } catch (erro) {
       retorno.textContent = mensagem(erro);
       grupo.disabled = salvar.disabled = false;
+    } finally {
+      salvar.removeAttribute('aria-busy');
     }
   });
 
   if (!ata) {
     alvo.replaceChildren(voltar(ctx), h('h2', { class: 'ata-titulo' }, 'Nova ata'),
       h('div', { class: 'ata-colunas' }, form,
-        h('aside', { class: 'cartao anexos-depois' }, h('h2', {}, 'Ata em papel'), h('p', { class: 'suave' }, 'Salve a ata primeiro. Depois aparece o botão para enviar a foto ou o PDF.'))));
+        h('aside', { class: 'cartao anexos-depois' }, h('h2', {}, 'Ata em papel'), h('p', { class: 'suave' }, 'Primeiro salve a ata. Depois aparecerá o botão para enviar a foto ou o PDF.'))));
     return;
   }
 
   const anexos = secaoAnexos(ata.id, `${ata.congregacao_id}/${ata.id}`, true);
   const autor = ata.registrada_por && nomePessoa?.get(ata.registrada_por);
   const presbitero = acesso.e_presbitero && h('section', { class: 'cartao decisao' },
-    h('h2', {}, 'Presbítero'),
-    h('p', { class: 'suave' }, 'Ao aprovar, a ata e os arquivos ficam travados.'),
+    h('h2', {}, 'Aprovação do presbítero'),
+    h('p', { class: 'suave' }, 'Depois de aprovada, a ata e os arquivos não podem mais ser alterados.'),
     h('div', { class: 'acoes' },
       acao('Aprovar ata', async () => {
-        if (sujo) throw new ErroAmigavel('Salve as alterações antes de aprovar.');
+        if (sujo) throw new ErroAmigavel('Salve as alterações antes de aprovar a ata.');
         alterou(await sb.from('atas').update({ aprovada: true }).eq('id', ata.id).select('id'));
         await ir(ctx, ata.id, 'Ata aprovada.');
-      }, { classe: 'botao', confirmar: `Aprovar "${ata.titulo}"? Depois disso ninguém altera o texto nem os arquivos, a não ser que você reabra.` }),
+      }, { classe: 'botao', confirmar: `Aprovar "${ata.titulo}"? Depois disso, ninguém poderá alterar o texto nem os arquivos, a não ser que você reabra a ata.` }),
       apagar(ctx, ata)));
 
   alvo.replaceChildren(voltar(ctx),
     h('h2', { class: 'ata-titulo' }, 'Editar ata ', situacao(ata)),
-    h('p', { class: 'suave ata-autor' }, autor ? `Escrita por ${autor}. ` : '', 'Vista só pelo presbítero e por quem escreveu.'),
+    h('p', { class: 'suave ata-autor' }, autor ? `Escrita por ${autor}. ` : '', 'Somente o presbítero e quem escreveu podem vê-la.'),
     h('div', { class: 'ata-colunas' }, form, h('div', { class: 'ata-lado' }, anexos.secao, presbitero)));
   void anexos.listar().catch((erro) => avisar(mensagem(erro), true));
 }
@@ -236,11 +239,11 @@ function apagar(ctx: Contexto, ata: Ata) {
     const sb = supabase();
     // Confere de novo: aprovada em outra tela não pode perder nada.
     const atual = dados(await sb.from('atas').select('aprovada').eq('id', ata.id)) as { aprovada: boolean }[];
-    if (atual[0]?.aprovada !== false) throw new ErroAmigavel('Esta ata foi aprovada ou já não existe. Atualize a página.');
+    if (atual[0]?.aprovada !== false) throw new ErroAmigavel('Esta ata já foi aprovada ou apagada. Atualize a página.');
     await esvaziarPasta(ata.id, `${ata.congregacao_id}/${ata.id}`);
     alterou(await sb.from('atas').delete().eq('id', ata.id).select('id'));
     await ir(ctx, '', 'Ata apagada.');
-  }, { classe: 'mini perigo', confirmar: `Apagar DE VEZ a ata "${ata.titulo}" e todos os arquivos anexados? Não dá para desfazer.` });
+  }, { classe: 'mini perigo', confirmar: `Apagar para sempre a ata "${ata.titulo}" e todos os arquivos dela? Não é possível desfazer.` });
 }
 
 function leitura(ctx: Contexto, ata: Ata, nomeCong: Map<string, string>, nomePessoa: Map<string, string>) {
@@ -256,16 +259,16 @@ function leitura(ctx: Contexto, ata: Ata, nomeCong: Map<string, string>, nomePes
     ata.participantes && h('h3', {}, 'Participantes'),
     ata.participantes && h('p', { class: 'corrido' }, ata.participantes),
     h('h3', {}, 'Texto da ata'),
-    h('p', { class: ata.texto ? 'corrido' : 'suave' }, ata.texto ?? 'Sem texto digitado. Veja os arquivos anexados.'));
+    h('p', { class: ata.texto ? 'corrido' : 'suave' }, ata.texto ?? 'O texto não foi digitado. Veja os arquivos enviados.'));
 
   ctx.alvo.replaceChildren(voltar(ctx),
     h('div', { class: 'selada' },
       h('p', {}, situacao(ata), ' ',
-        `${ata.aprovada_em ? `Em ${porExtenso(ata.aprovada_em)}` : ''}${quem ? ` por ${quem}` : ''}. Travada: não pode ser alterada.`),
+        `${ata.aprovada_em ? `Em ${porExtenso(ata.aprovada_em)}` : ''}${quem ? ` por ${quem}` : ''}. Está guardada e não pode ser alterada.`),
       ctx.acesso.e_presbitero && acao('Reabrir ata', async () => {
         alterou(await supabase().from('atas').update({ aprovada: false }).eq('id', ata.id).select('id'));
-        await ir(ctx, ata.id, 'Ata reaberta. Ela voltou a ser rascunho.');
-      }, { confirmar: `Reabrir "${ata.titulo}"? Ela volta a ser rascunho e pode ser alterada.` })),
+        await ir(ctx, ata.id, 'Ata reaberta. Ela voltou a ser um rascunho.');
+      }, { confirmar: `Reabrir "${ata.titulo}"? Ela voltará a ser um rascunho e poderá ser alterada.` })),
     h('div', { class: 'ata-colunas' }, folha, h('div', { class: 'ata-lado' }, anexos.secao)));
   void anexos.listar().catch((erro) => avisar(mensagem(erro), true));
 }

@@ -1,61 +1,50 @@
 ---
+import { Picture } from 'astro:assets';
+import { foto } from '../lib/foto';
 import Base from '../layouts/Base.astro';
 import CabecaPagina from '../components/CabecaPagina.astro';
-import { congregacoes } from '../data/congregacoes';
+import comunidade from '../assets/comunidade.png';
+import { cidades, congregacoes } from '../data/congregacoes';
 import { igreja } from '../data/igreja';
 
-const cidades = [...new Set(congregacoes.map((c) => c.cidade))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 const mapa = (endereco: string, cidade: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${endereco}, ${cidade}, Brasil`)}`;
 ---
-<Base titulo="Congregações" descricao="Encontre uma congregação da Casa de Oração do Senhor Jesus Cristo na sua cidade.">
-  <CabecaPagina etiqueta="Congregações" titulo="Encontre a Casa" destaque="perto de você">
-    Escolha a cidade para ver as congregações.
+<Base capa="foto" titulo="Congregações" descricao="Encontre uma congregação da Casa de Oração do Senhor Jesus Cristo perto de você.">
+  <CabecaPagina titulo="Uma casa" destaque="perto de você">
+    <Picture slot="foto" src={comunidade} {...foto} sizes="(max-width: 860px) 180vw, 100vw" loading="eager" fetchpriority="high" alt="Famílias vistas de costas caminhando até uma casa de oração iluminada, ao entardecer" />
+    Procure a sua cidade. Será uma alegria receber você.
   </CabecaPagina>
   <div class="secao area">
-    <div class="campo filtro">
-      <label for="cidade">Cidade</label>
-      <select id="cidade" disabled={cidades.length === 0}>
-        <option value="">{cidades.length ? 'Todas as cidades' : 'Nenhuma cidade cadastrada ainda'}</option>
-        {cidades.map((c) => <option value={c}>{c}</option>)}
-      </select>
-    </div>
-
-    {congregacoes.length === 0 ? (
-      <div class="vazio">
-        <h2>Em breve, por aqui</h2>
-        <p>
-          Os endereços das congregações ainda estão sendo reunidos. Enquanto isso,
-          fale com a gente pelo <a href={igreja.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>.
-        </p>
-      </div>
-    ) : (
-      <ul>
-        {congregacoes.map((c) => (
-          <li class="cartao" data-cidade={c.cidade}>
-            <p class="etiqueta">{c.cidade}</p>
+    <ul>
+      {cidades.map((c) => {
+        const casas = congregacoes.filter((casa) => casa.cidade === c.nome);
+        return (
+          <li>
             <h2>{c.nome}</h2>
-            <p>{c.endereco}</p>
-            <a href={mapa(c.endereco, c.cidade)} target="_blank" rel="noopener noreferrer">Ver no mapa</a>
+            <p class="nota">{c.nota ?? c.uf}</p>
+            {casas.length === 0 ? (
+              <p class="sem">Endereço em breve</p>
+            ) : (
+              casas.map((casa) => (
+                <p class="casa">{casa.nome}, {casa.endereco}. <a href={mapa(casa.endereco, casa.cidade)} target="_blank" rel="noopener noreferrer">Ver no mapa</a></p>
+              ))
+            )}
           </li>
-        ))}
-      </ul>
-    )}
+        );
+      })}
+    </ul>
+    <p class="ajuda">Ainda estamos reunindo os endereços. Enquanto isso, fale conosco pelo <a href={igreja.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
   </div>
 </Base>
 
-<script>
-  const select = document.querySelector<HTMLSelectElement>('#cidade');
-  select?.addEventListener('change', () => {
-    document.querySelectorAll<HTMLElement>('li[data-cidade]').forEach((item) => {
-      item.hidden = select.value !== '' && item.dataset.cidade !== select.value;
-    });
-  });
-</script>
-
 <style>
-  .area { max-width: calc(960px + var(--margem) * 2); margin: 0 auto; }
-  .filtro { max-width: 440px; margin-bottom: 32px; }
-  ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 18px; }
-  h2 { font-size: 28px; margin: 4px 0 8px; }
+  .area { max-width: calc(1040px + var(--margem) * 2); margin: 0 auto; }
+  ul { list-style: none; }
+  li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline; padding: 32px 0; border-bottom: 1px solid var(--cor-borda); }
+  li:first-child { padding-top: 0; }
+  h2 { margin: 0; font-size: clamp(32px, 5vw, 64px); letter-spacing: -.035em; }
+  .nota { font-weight: 600; color: var(--cor-link); text-align: right; }
+  .sem, .casa { grid-column: 1 / -1; color: var(--cor-texto-suave); }
+  .ajuda { margin-top: 40px; font-size: 19px; max-width: 46ch; }
 </style>

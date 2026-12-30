@@ -2,32 +2,45 @@
 :root[data-tema='claridade'] {
   color-scheme: light;
   --cor-fundo: #ffffff;
-  --cor-fundo-alt: #eef3fd;
+  --cor-fundo-alt: #f2f4fa;
   --cor-superficie: #ffffff;
-  --cor-texto: #1d2638;
-  --cor-texto-suave: #51607a;
-  --cor-titulo: #0f1c3f;
-  --cor-acento: #1f4fd8;
-  --cor-link: #1a44bd;
-  --cor-borda: #dbe4f5;
-  --cor-campo-borda: #6b7a99;
+  --cor-superficie-hover: #e9edf8;
+  --cor-texto: #232b40;
+  --cor-texto-suave: #4a546c;
+  --cor-titulo: #16244d;
+  --cor-acento: #2449b0;
+  --cor-link: #1f3f9c;
+  --cor-borda: #dfe2ec;
+  --cor-campo-borda: #6d7690;
 
-  --cor-marca: #1f4fd8;
-  --cor-marca-2: #1a44bd;
+  --cor-marca: #2449b0;
+  --cor-marca-2: #1c3a91;
   --cor-marca-texto: #ffffff;
-  --cor-marca-suave: #e1e9ff;
-  --cor-marca-destaque: #ffd257;
+  --cor-marca-suave: #dfe6fb;
+  --cor-marca-destaque: #ffcd5c;
+  --cor-destaque-suave: #fff1d0;
 
-  --cor-botao: #1f4fd8;
-  --cor-botao-hover: #173da9;
+  --cor-botao: #2449b0;
+  --cor-botao-hover: #1a3785;
   --cor-botao-texto: #ffffff;
 
-  --porta-arco: #dce6fb;
-  --porta-pedra: #a9bdf0;
-  --porta-folha: #1f4fd8;
-  --porta-folha-2: #15348f;
-  --porta-luz: #ffd257;
-  --porta-macaneta: #ffd257;
+  --cor-desab-fundo: #e6e7ee;
+  --cor-desab-texto: #596076;
+
+  --ok-fundo: #e4f3e8;
+  --ok-texto: #1b5e37;
+  --erro-fundo: #fcebe7;
+  --erro-texto: #9f2b1e;
+  --alerta-fundo: #fff1d0;
+  --alerta-texto: #6b4700;
+  --alerta-borda: #b98a2e;
+
+  --porta-arco: #e0e6f8;
+  --porta-pedra: #adbbe6;
+  --porta-folha: #2449b0;
+  --porta-folha-2: #172f75;
+  --porta-luz: #ffcd5c;
+  --porta-macaneta: #ffcd5c;
 
   --fonte-titulo: 'Sora', 'Segoe UI', sans-serif;
   --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
@@ -35,35 +48,19 @@
 
   --raio: 14px;
   --raio-botao: 12px;
-  --sombra: 0 1px 2px rgba(15, 28, 63, .06), 0 10px 30px rgba(15, 28, 63, .07);
+  --sombra: 0 1px 2px rgba(22, 36, 77, .06), 0 8px 24px rgba(36, 73, 176, .08);
 }
 
 :root[data-tema='claridade'] h1,
 :root[data-tema='claridade'] h2 { letter-spacing: -.035em; }
 :root[data-tema='claridade'] h1 em,
-:root[data-tema='claridade'] h2 em,
-:root[data-tema='claridade'] .verso p { font-style: normal; }
+:root[data-tema='claridade'] h2 em { font-style: normal; }
 :root[data-tema='claridade'] h1 { font-size: clamp(36px, 4.6vw, 60px); }
-:root[data-tema='claridade'] .verso p { font-size: 19px; }
 
-/* cabeçalho e rodapé claros */
-:root[data-tema='claridade'] .topo {
-  background: var(--cor-fundo); color: var(--cor-titulo); border-bottom: 1px solid var(--cor-borda);
-}
-:root[data-tema='claridade'] .topo nav a { color: var(--cor-texto); }
-:root[data-tema='claridade'] .topo nav a[aria-current='page'] { color: var(--cor-link); border-bottom-color: var(--cor-link); }
-:root[data-tema='claridade'] .topo .selo { background: var(--cor-marca); color: #fff; }
-:root[data-tema='claridade'] .topo .entrar { color: var(--cor-link); border-color: var(--cor-borda); }
-:root[data-tema='claridade'] .topo :focus-visible { outline-color: var(--cor-link); }
 :root[data-tema='claridade'] .rodape { background: var(--cor-titulo); }
 
-/* capa em bloco arredondado sobre fundo claro */
-:root[data-tema='claridade'] .hero { margin: 16px clamp(10px, 2vw, 28px) 0; border-radius: 28px; background: var(--cor-marca); width: auto; }
-:root[data-tema='claridade'] .hero-arte { background: #fff; border-radius: 28px; padding: 36px 36px 24px; rotate: 2deg; }
-:root[data-tema='claridade'] .tag { border: 0; background: var(--cor-marca-destaque); color: var(--cor-titulo); font-weight: 600; }
 :root[data-tema='claridade'] .cartao { border-width: 1px; }
 :root[data-tema='claridade'] .caixa-form h1 { font-size: 28px; }
-:root[data-tema='claridade'] .player .rotulo { color: #fff; }
 
 /*
  * MODO NOTURNO: as cores vêm de vigilia.css; fontes e formatos continuam os de cima.
@@ -71,24 +68,11 @@
  */
 :root[data-tema='claridade'][data-modo='escuro'] {
   /* porta: folha cinza-ardósia com a luz laranja saindo de dentro */
-  --porta-arco: #2b2f39;
-  --porta-pedra: #4a505e;
-  --porta-folha: #4a505e;
-  --porta-folha-2: #2b2f39;
+  --porta-arco: #2e2926;
+  --porta-pedra: #564c44;
+  --porta-folha: #564c44;
+  --porta-folha-2: #352e29;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .28);
 }
-:root[data-tema='claridade'][data-modo='escuro'] .topo .selo { background: var(--cor-marca-destaque); color: var(--cor-botao-texto); }
-:root[data-tema='claridade'][data-modo='escuro'] .hero,
-:root[data-tema='claridade'][data-modo='escuro'] .cabeca {
-  background: radial-gradient(ellipse at 85% 100%, rgba(255, 138, 61, .2), transparent 58%), var(--cor-fundo-alt);
-}
-:root[data-tema='claridade'][data-modo='escuro'] .hero { border: 1px solid var(--cor-borda); }
-:root[data-tema='claridade'][data-modo='escuro'] .cabeca { border-bottom: 1px solid var(--cor-borda); }
-:root[data-tema='claridade'][data-modo='escuro'] .hero-arte { background: var(--cor-superficie); border: 1px solid var(--cor-borda); }
-:root[data-tema='claridade'][data-modo='escuro'] .tag { color: var(--cor-botao-texto); }
 :root[data-tema='claridade'][data-modo='escuro'] .secao-alt { border-block: 1px solid var(--cor-borda); }
-:root[data-tema='claridade'][data-modo='escuro'] li.proximo { background: var(--cor-botao); border-color: var(--cor-botao); }
-:root[data-tema='claridade'][data-modo='escuro'] li.proximo time,
-:root[data-tema='claridade'][data-modo='escuro'] li.proximo h3 { color: var(--cor-botao-texto); }
-:root[data-tema='claridade'][data-modo='escuro'] li.proximo .selo { background: var(--cor-botao-texto); color: var(--cor-marca-texto); }
 :root[data-tema='claridade'][data-modo='escuro'] .rodape { background: var(--cor-fundo-alt); border-top: 1px solid var(--cor-borda); }
-:root[data-tema='claridade'][data-modo='escuro'] .preparo { background: #2a2113; border-color: #a97c2f; color: var(--cor-texto); }

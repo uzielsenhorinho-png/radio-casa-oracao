@@ -28,7 +28,7 @@
   --porta-luz: #ffe2a3;
   --porta-macaneta: #f0bc5e;
 
-  --fonte-titulo: 'Fraunces', Georgia, serif;
+  --fonte-titulo: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
   --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
   --peso-titulo: 600;
 
@@ -37,8 +37,4 @@
   --sombra: 0 8px 28px rgba(31, 58, 46, .08);
 }
 
-:root[data-tema='oliveira'] .hero { background: var(--cor-marca); }
-:root[data-tema='oliveira'] .hero-arte {
-  background: var(--cor-marca-2); border-radius: 999px 999px 24px 24px; padding: 40px 28px 20px;
-}
 :root[data-tema='oliveira'] .secao-alt { border-radius: 48px 48px 0 0; }

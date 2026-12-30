@@ -12,7 +12,7 @@ interface Props { titulo: string; inicio?: boolean }
 const { titulo, inicio = false } = Astro.props;
 const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
 ---
-<Base titulo={titulo} descricao="Painel da liderança e dos obreiros." semIndexar painel>
+<Base titulo={titulo} descricao="Área restrita da liderança e dos obreiros." semIndexar painel>
   <div class="painel">
     <header class="barra">
       <a class="barra-marca" href={caminho('/painel/')}>
@@ -29,9 +29,9 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
 
     <div class="corpo">
       {configurado && (
-        <nav id="menu" class="menu" aria-label="Painel">
+        <nav id="menu" class="menu" aria-label="Menu da área restrita">
           <ul id="menu-lista"></ul>
-          <a class="ver-site" href={caminho('/')}>Ver o site</a>
+          <a class="ver-site" href={caminho('/')}>Voltar ao site</a>
         </nav>
       )}
 
@@ -39,7 +39,7 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
         {!configurado ? (
           <div class="vazio">
             <h1>Sistema em preparação</h1>
-            <p>O painel ainda não está disponível. <a href={caminho('/')}>Voltar ao site</a></p>
+            <p>Esta área ainda não está disponível. <a href={caminho('/')}>Voltar ao site</a></p>
           </div>
         ) : (
           <Fragment>
@@ -58,8 +58,11 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
             )}
             <div id="tela-acoes"></div>
             <p id="recado" role="status"></p>
-            <div id="tela" aria-busy="true"><p class="carregando">Carregando…</p></div>
-            <noscript><p class="vazio">Ative o JavaScript para usar o painel.</p></noscript>
+            <div id="tela" aria-busy="true">
+              <p class="so-leitor">Carregando…</p>
+              <div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <noscript><p class="vazio">Para usar esta área, ative o JavaScript nas configurações do navegador.</p></noscript>
           </Fragment>
         )}
       </main>

@@ -22,9 +22,9 @@ export const congregacoes: Desenhar = async ({ alvo, topo, recarregar }) => {
       campo('Endereço', h('input', { name: 'endereco', value: c?.endereco ?? '' })),
       campo('Região', h('select', { name: 'regiao_id', value: c?.regiao_id ?? '' },
         opcoes([{ valor: '', rotulo: 'Sem região' }, ...regioes.filter((r) => r.ativa || r.id === c?.regiao_id).map((r) => ({ valor: r.id, rotulo: r.nome }))]))),
-      marcacao('sede', 's', 'É a sede', c?.sede),
-      marcacao('ativa', 's', 'Ativa (em funcionamento)', c?.ativa ?? true),
-      marcacao('publicada', 's', 'Publicada (aparece no site)', c?.publicada),
+      marcacao('sede', 's', 'Esta é a sede', c?.sede),
+      marcacao('ativa', 's', 'Em funcionamento', c?.ativa ?? true),
+      marcacao('publicada', 's', 'Mostrar no site', c?.publicada),
     ],
     async enviar(f) {
       const registro = {
@@ -38,7 +38,7 @@ export const congregacoes: Desenhar = async ({ alvo, topo, recarregar }) => {
   });
 
   topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, 'Nova congregação'));
-  if (!lista.length) return alvo.replaceChildren(vazio('Nenhuma congregação', 'Cadastre a sede e as demais congregações.'));
+  if (!lista.length) return alvo.replaceChildren(vazio('Nenhuma congregação', 'Comece cadastrando a sede e depois as outras congregações.'));
 
   alvo.replaceChildren(h('ul', { class: 'grade' }, lista.map((c) =>
     h('li', { class: 'cartao' },
@@ -48,7 +48,7 @@ export const congregacoes: Desenhar = async ({ alvo, topo, recarregar }) => {
       h('p', { class: 'etiquetas' },
         c.sede && selo('Sede', 'alerta'),
         selo(c.ativa ? 'Ativa' : 'Inativa', c.ativa ? 'ok' : 'erro'),
-        selo(c.publicada ? 'No site' : 'Fora do site'),
+        selo(c.publicada ? 'Aparece no site' : 'Não aparece no site'),
         selo((c.regiao_id && nomeRegiao.get(c.regiao_id)) || 'Sem região')),
       h('div', { class: 'acoes' },
         h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${c.nome}`, onclick: () => editar(c) }, 'Editar'))))));

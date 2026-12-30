@@ -1,0 +1,48 @@
+---
+/** A semana em letras grandes. O dia de hoje (horário de Brasília) ganha destaque. */
+import { programasDoDia, semana } from '../data/programacao';
+---
+<ol class="semana">
+  {semana.map(({ dia, nome }) => {
+    const lista = programasDoDia(dia);
+    return (
+      <li data-dia={dia}>
+        <h3>{nome} <span class="hoje" hidden>Hoje</span></h3>
+        {lista.length === 0 ? (
+          <p class="sem">Sem programa</p>
+        ) : (
+          <ul>
+            {lista.map((p) => (
+              <li><time datetime={p.hora}>{p.hora}</time><span>{p.nome}</span></li>
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  })}
+</ol>
+
+<script>
+  const curto = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date());
+  const dia = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(curto);
+  document.querySelectorAll<HTMLElement>(`.semana > [data-dia="${dia}"]`).forEach((li) => {
+    li.classList.add('e-hoje');
+    li.querySelector('.hoje')?.removeAttribute('hidden');
+  });
+</script>
+
+<style>
+  ol, ul { list-style: none; }
+  .semana > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px 32px; align-items: baseline; padding: 28px 0; border-top: 1px solid var(--cor-borda); }
+  .semana > li:last-child { border-bottom: 1px solid var(--cor-borda); }
+  h3 { font-size: clamp(28px, 3.4vw, 46px); letter-spacing: -.03em; color: var(--cor-titulo); }
+  .hoje { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 4px 12px; border-radius: 999px; background: var(--cor-botao); color: var(--cor-botao-texto); font: 600 13px/1.4 var(--fonte-corpo); letter-spacing: 0; }
+  .e-hoje h3 { color: var(--cor-acento); }
+  ul { display: grid; gap: 12px; }
+  ul li { display: grid; grid-template-columns: 3.4em minmax(0, 1fr); gap: 20px; align-items: baseline; font-size: clamp(20px, 2.2vw, 30px); }
+  time { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); color: var(--cor-acento); letter-spacing: -.02em; }
+  span { font-weight: 500; color: var(--cor-titulo); overflow-wrap: anywhere; }
+  ul li span { line-height: 1.3; }
+  .sem { font-size: 18px; color: var(--cor-texto-suave); }
+  @media (max-width: 640px) { .semana > li { grid-template-columns: 1fr; padding: 22px 0; } ul li { gap: 14px; } }
+</style>

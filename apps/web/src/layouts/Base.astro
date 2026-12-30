@@ -3,8 +3,6 @@ import { caminho, previa } from '../lib/caminho';
 import '@fontsource/figtree/latin-400.css';
 import '@fontsource/figtree/latin-500.css';
 import '@fontsource/figtree/latin-600.css';
-import '@fontsource/fraunces/latin-500-italic.css';
-import '@fontsource/fraunces/latin-600.css';
 import '@fontsource/sora/latin-600.css';
 import '@fontsource/sora/latin-700.css';
 import '@fontsource/bricolage-grotesque/latin-600.css';
@@ -17,8 +15,8 @@ import { igreja } from '../data/igreja';
 import { temaAtivo, temas } from '../data/tema';
 
 /** `painel`: a área restrita usa cabeçalho próprio, sem o menu e o rodapé do site. */
-interface Props { titulo?: string; descricao: string; semIndexar?: boolean; painel?: boolean }
-const { titulo, descricao, semIndexar = false, painel = false } = Astro.props;
+interface Props { titulo?: string; descricao: string; semIndexar?: boolean; painel?: boolean; capa?: 'porta' | 'foto' }
+const { titulo, descricao, semIndexar = false, painel = false, capa } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} — ${igreja.nome}` : `${igreja.nome} — Rádio Oficial`;
 const canonico = new URL(Astro.url.pathname, Astro.site);
 const imagem = new URL(caminho('/og.png'), Astro.site);
@@ -29,7 +27,7 @@ const temModoNoturno = temaAtivo === 'claridade';
 <html lang="pt-BR" data-tema={temaAtivo} data-modo={temModoNoturno ? 'claro' : undefined}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
     {(previa || semIndexar) && <meta name="robots" content={previa ? 'noindex, nofollow' : 'noindex'} />}
@@ -57,7 +55,7 @@ const temModoNoturno = temaAtivo === 'claridade';
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
     {previa && <p class="faixa-previa">Prévia — site em construção</p>}
-    {!painel && <Cabecalho />}
+    {!painel && <Cabecalho sobre={capa} />}
     {painel
       ? <slot />
       : <main id="conteudo" tabindex="-1"><slot /></main>}

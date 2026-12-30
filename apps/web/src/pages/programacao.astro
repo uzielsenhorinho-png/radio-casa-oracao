@@ -1,52 +1,28 @@
 ---
+import { Picture } from 'astro:assets';
+import { caminho } from '../lib/caminho';
+import { foto } from '../lib/foto';
 import Base from '../layouts/Base.astro';
 import CabecaPagina from '../components/CabecaPagina.astro';
-import { programasDoDia, semana } from '../data/programacao';
+import Semana from '../components/Semana.astro';
+import salao from '../assets/salao.png';
 ---
-<Base titulo="Programação" descricao="Grade semanal de programas da Casa de Oração do Senhor Jesus Cristo.">
-  <CabecaPagina etiqueta="Programação" titulo="A semana na" destaque="Casa">
-    Palavra, louvor e oração. Horários de Brasília.
+<Base capa="foto" titulo="Programação" descricao="Programação da semana da Casa de Oração do Senhor Jesus Cristo.">
+  <CabecaPagina titulo="A semana na" destaque="Casa">
+    <Picture slot="foto" src={salao} {...foto} sizes="(max-width: 860px) 180vw, 100vw" loading="eager" fetchpriority="high" alt="Salão claro, com cadeiras de madeira e pessoas chegando" />
+    Momentos de Palavra, louvor e oração. Horários de Brasília.
   </CabecaPagina>
-  <div class="secao">
-    <ol>
-      {semana.map(({ dia, nome }) => {
-        const lista = programasDoDia(dia);
-        return (
-          <li>
-            <h2>{nome}</h2>
-            {lista.length === 0 ? (
-              <p class="sem">Sem programa na grade.</p>
-            ) : (
-              <ul>
-                {lista.map((p) => (
-                  <li><time datetime={p.hora}>{p.hora}</time><span>{p.nome}</span></li>
-                ))}
-              </ul>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+  <div class="secao miolo">
+    <p class="exemplo">Horários de exemplo. Os oficiais ainda serão confirmados pela igreja.</p>
+    <h2 class="visualmente-oculto">Dia a dia</h2>
+    <Semana />
+    <p class="depois"><a class="botao" href={caminho('/congregacoes/')}>Encontrar uma congregação</a></p>
   </div>
 </Base>
 
 <style>
-  ol, ul { list-style: none; }
-  ol { max-width: 880px; margin: 0 auto; }
-  ol > li {
-    display: grid; grid-template-columns: 180px 1fr; gap: 8px 24px; padding: 24px 0;
-    border-bottom: 1px solid var(--cor-borda);
-  }
-  ol > li:first-child { padding-top: 0; }
-  ol > li:last-child { border-bottom: 0; }
-  h2 { font-size: 30px; margin: 4px 0 0; }
-  ul { display: grid; gap: 10px; }
-  ul li {
-    display: flex; align-items: center; gap: 20px; padding: 12px 20px;
-    background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: 12px; box-shadow: var(--sombra);
-  }
-  time { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: 24px; color: var(--cor-acento); min-width: 62px; }
-  span { font-weight: 500; color: var(--cor-titulo); }
-  .sem { color: var(--cor-texto-suave); align-self: center; }
-  @media (max-width: 640px) { ol > li { grid-template-columns: 1fr; } }
+  .miolo { max-width: calc(1040px + var(--margem) * 2); margin: 0 auto; }
+  .exemplo { margin-bottom: 32px; padding: 12px 16px; border-radius: var(--raio-botao); background: var(--alerta-fundo); color: var(--alerta-texto); font-weight: 500; }
+  .depois { margin-top: 48px; }
+  .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

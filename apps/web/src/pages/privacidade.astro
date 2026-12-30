@@ -3,36 +3,36 @@ import Base from '../layouts/Base.astro';
 import CabecaPagina from '../components/CabecaPagina.astro';
 import { igreja } from '../data/igreja';
 ---
-<Base titulo="Aviso de privacidade" descricao="Rascunho do aviso de privacidade do site da Casa de Oração do Senhor Jesus Cristo (LGPD).">
-  <CabecaPagina etiqueta="LGPD" titulo="Aviso de" destaque="privacidade">
-    Como este site trata dados pessoais.
+<Base titulo="Aviso de privacidade" descricao="Rascunho do aviso de privacidade do site da Casa de Oração do Senhor Jesus Cristo.">
+  <CabecaPagina simples titulo="Aviso de" destaque="privacidade">
+    Como este site cuida das suas informações pessoais.
   </CabecaPagina>
   <article class="secao">
     <p class="rascunho" role="note">
       <strong>Rascunho — ainda não aprovado.</strong> Este texto precisa ser revisado e aprovado pela igreja,
-      de preferência com orientação jurídica, antes de valer como aviso oficial.
+      de preferência com a ajuda de um advogado, antes de valer como aviso oficial.
     </p>
 
-    <h2>Quem é responsável</h2>
+    <h2>Quem cuida dos dados</h2>
     <p>{igreja.nome}. [A preencher pela igreja: identificação legal e contato do encarregado pelos dados.]</p>
 
     <h2>Visitantes do site</h2>
-    <p>As páginas públicas não pedem cadastro, não usam cookies de publicidade e não usam ferramentas de estatística. O serviço de hospedagem pode registrar dados técnicos, como o endereço IP, para funcionamento e segurança.</p>
+    <p>Para visitar o site não é preciso se cadastrar. Ele não usa rastreadores de publicidade (cookies) nem ferramentas de estatística. A empresa que hospeda o site pode registrar dados técnicos, como o endereço IP (o número que identifica a sua conexão), para o site funcionar com segurança.</p>
 
     <h2>Rádio ao vivo</h2>
-    <p>Ao tocar a rádio, o seu aparelho se conecta ao serviço de transmissão, que recebe dados técnicos como o endereço IP.</p>
+    <p>Ao ouvir a rádio, o seu aparelho se conecta ao serviço de transmissão, que recebe dados técnicos, como o endereço IP.</p>
 
     <h2>Área restrita</h2>
-    <p>Para pessoas autorizadas, o acesso usa e-mail e senha, processados pelo serviço Supabase, que pode guardar dados de sessão no aparelho. Esses dados servem apenas para identificar quem acessa e proteger o sistema.</p>
+    <p>As pessoas autorizadas entram com e-mail e senha. Essas informações são tratadas pelo serviço Supabase, que pode guardar no aparelho os dados necessários para manter a pessoa conectada. Eles servem apenas para saber quem está entrando e proteger o sistema.</p>
 
     <h2>Dados religiosos</h2>
-    <p>A participação em uma igreja é um dado pessoal sensível pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e exige cuidado especial. [A definir pela igreja: quais dados de membros serão guardados, a base legal, o prazo e quem terá acesso.]</p>
+    <p>A participação em uma igreja é considerada um dado pessoal sensível pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e exige cuidado especial. [A definir pela igreja: quais dados de membros serão guardados, a base legal, o prazo e quem terá acesso.]</p>
 
-    <h2>Links externos</h2>
+    <h2>Outros sites</h2>
     <p>O Instagram e os mapas têm as próprias regras de privacidade.</p>
 
     <h2>Seus direitos</h2>
-    <p>Você pode pedir a confirmação do tratamento, o acesso, a correção, a anonimização ou a exclusão dos seus dados, a portabilidade, informações sobre compartilhamento e a retirada do consentimento (art. 18 da LGPD). Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+    <p>Você pode pedir para saber se os seus dados são usados, ver, corrigir, tornar anônimos ou apagar esses dados, levá-los para outro serviço, saber com quem são compartilhados e retirar o seu consentimento (art. 18 da LGPD). Também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 
     <h2>Contato</h2>
     <p>[A preencher pela igreja: canal oficial para pedidos sobre dados pessoais.]</p>
@@ -42,5 +42,5 @@ import { igreja } from '../data/igreja';
 <style>
   article { max-width: calc(68ch + var(--margem) * 2); margin: 0 auto; }
   h2 { font-size: 28px; margin: 36px 0 8px; }
-  .rascunho { padding: 18px 22px; border-radius: 12px; background: #fdf0cf; border: 2px solid #a97c2f; color: #2b2410; }
+  .rascunho { padding: 18px 22px; border-radius: 12px; background: var(--alerta-fundo); border: 2px solid var(--alerta-borda); color: var(--alerta-texto); }
 </style>

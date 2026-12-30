@@ -4,6 +4,10 @@ import Marca from './Marca.astro';
 import BotaoModo from './BotaoModo.astro';
 import { temaAtivo } from '../data/tema';
 
+/** `sobre`: o menu fica transparente em cima da foto da capa. */
+interface Props { sobre?: 'porta' | 'foto' }
+const { sobre } = Astro.props;
+
 const links = [
   { href: caminho('/'), texto: 'Início' },
   { href: caminho('/programacao/'), texto: 'Programação' },
@@ -12,67 +16,84 @@ const links = [
 ];
 const atual = Astro.url.pathname.replace(/\/?$/, '/');
 ---
-<header class="topo escuro">
+<header class:list={['topo', sobre && `sobre-${sobre}`]}>
   <a class="marca" href={caminho('/')}>
     <Marca />
     <span class="marca-nome">Casa de Oração do<br />Senhor Jesus Cristo</span>
   </a>
-  <div class="acoes">
-    {temaAtivo === 'claridade' && <BotaoModo />}
-    <a class="entrar" href={caminho('/painel/entrar/')} aria-current={atual === caminho('/painel/entrar/') ? 'page' : undefined}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
-      <span>Entrar</span>
-    </a>
-  </div>
-  <nav aria-label="Principal">
+  <nav id="menu" popover aria-label="Principal">
     <ul>
       {links.map((l) => (
         <li><a href={l.href} aria-current={atual === l.href ? 'page' : undefined}>{l.texto}</a></li>
       ))}
+      <li class="so-menu"><a href={caminho('/painel/entrar/')}>Entrar na área restrita</a></li>
     </ul>
   </nav>
+  <div class="acoes">
+    {temaAtivo === 'claridade' && <BotaoModo />}
+    <a class="entrar" href={caminho('/painel/entrar/')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
+      Entrar
+    </a>
+    <button type="button" class="abrir" popovertarget="menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16" /></svg>
+    </button>
+  </div>
 </header>
 
 <style>
   .topo {
-    display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: 'marca nav entrar';
-    align-items: center; gap: 12px 32px; padding: 14px var(--margem);
-    background: var(--cor-marca); color: var(--cor-marca-texto);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px 32px;
+    padding: 18px var(--margem); padding-top: calc(18px + var(--seguro-topo));
+    padding-inline: max(var(--margem), var(--seguro-esq)) max(var(--margem), var(--seguro-dir));
+    background: var(--cor-fundo); color: var(--cor-titulo);
   }
-  .marca { grid-area: marca; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-  .marca-nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: 16px; line-height: 1.2; letter-spacing: -.01em; }
-  nav { grid-area: nav; }
-  ul { display: flex; flex-wrap: wrap; list-style: none; gap: 0 26px; }
+  .sobre-porta :global(.modo) { border-color: var(--cor-campo-borda); }
+  .sobre-porta, .sobre-foto { position: absolute; z-index: 10; width: 100%; background: transparent; }
+  .sobre-foto { color: #fff; }
+  .sobre-foto :global(.modo) { color: #fff; border-color: rgba(255, 255, 255, .45); }
+  .sobre-foto .entrar, .sobre-foto .abrir { border-color: rgba(255, 255, 255, .45); }
+  .marca { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .marca-nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: 15px; line-height: 1.25; letter-spacing: -.01em; }
+
+  /* computador: o menu é uma linha comum (o popover só vale no celular) */
+  nav { display: block; position: static; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; width: auto; height: auto; }
+  ul { display: flex; list-style: none; gap: 0 30px; }
   nav a {
-    display: inline-block; padding: 11px 0 9px; color: var(--cor-marca-texto); text-decoration: none;
-    font-size: 15px; font-weight: 500; border-bottom: 2px solid transparent;
+    display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none;
+    font-size: 15px; font-weight: 600; border-bottom: 2px solid transparent; transition: border-color .15s ease;
   }
-  nav a:hover { border-bottom-color: currentColor; }
-  nav a[aria-current='page'] { border-bottom-color: var(--cor-marca-destaque); color: var(--cor-marca-destaque); }
-  .acoes { grid-area: entrar; display: flex; align-items: center; gap: 8px; }
-  .entrar {
-    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
-    border: 1px solid rgba(255, 255, 255, .3); border-radius: var(--raio-botao);
-    color: inherit; text-decoration: none; font-weight: 600; font-size: 14px;
+  nav a[aria-current='page'] { border-bottom-color: currentColor; }
+  @media (hover: hover) { nav a:hover { border-bottom-color: currentColor; } }
+  .so-menu, .abrir { display: none; }
+  .acoes { display: flex; align-items: center; gap: 8px; }
+  .entrar, .abrir {
+    min-height: 44px; border: 1px solid var(--cor-campo-borda); border-radius: var(--raio-botao);
+    color: inherit; background: transparent;
   }
-  .entrar svg { width: 20px; height: 20px; }
+  .entrar { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; text-decoration: none; font-weight: 600; font-size: 14px; }
+  svg { width: 20px; height: 20px; }
+
   @media (max-width: 960px) {
-    .topo { grid-template-columns: 1fr auto; grid-template-areas: 'marca entrar' 'nav nav'; }
-    ul { justify-content: space-between; gap: 0 8px; }
-    nav a { font-size: 14px; }
-  }
-  @media (max-width: 420px) {
-    .topo { padding-inline: 16px; column-gap: 8px; }
-    .marca { gap: 8px; }
+    .topo { padding-inline: 16px; padding-top: calc(12px + var(--seguro-topo)); padding-bottom: 12px; gap: 8px; }
+    .marca { gap: 10px; min-width: 0; }
     .marca-nome { font-size: 13px; }
-    .acoes { gap: 6px; }
-    .entrar { padding: 0 12px; }
-    .entrar svg { display: none; }
+    .entrar { display: none; }
+    .abrir { display: grid; place-items: center; width: 44px; cursor: pointer; }
+    .so-menu { display: block; }
+    nav:not(:popover-open) { display: none; }
+    nav:popover-open {
+      position: fixed; inset: calc(72px + var(--seguro-topo)) 12px auto auto; width: min(320px, calc(100vw - 24px));
+      padding: 8px 20px; border-radius: 16px; border: 1px solid var(--cor-borda);
+      background: var(--cor-superficie); color: var(--cor-titulo); box-shadow: 0 24px 60px rgba(0, 0, 0, .28);
+      transform-origin: top right; transition: opacity .18s var(--ease-out), transform .18s var(--ease-out);
+      @starting-style { opacity: 0; transform: scale(.95); }
+    }
+    ul { display: block; }
+    li + li { border-top: 1px solid var(--cor-borda); }
+    nav a { display: flex; min-height: 52px; font-size: 17px; border: 0; }
+    nav a[aria-current='page'] { color: var(--cor-link); }
   }
-  /* telas muito estreitas: "Entrar" vira só o ícone (o texto segue para leitores de tela) */
-  @media (max-width: 360px) {
-    .entrar { width: 44px; padding: 0; justify-content: center; }
-    .entrar svg { display: block; }
-    .entrar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  }
+  @media (max-width: 340px) { .marca-nome { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { nav:popover-open { transition: none; } }
 </style>

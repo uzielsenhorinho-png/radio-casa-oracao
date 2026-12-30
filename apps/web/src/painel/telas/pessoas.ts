@@ -44,7 +44,7 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       caixas.replaceChildren(
         h('legend', {}, 'Cargos (opcional)'),
         ...(ativos.length ? ativos.map((c) => marcacao('cargo', c.id, c.nome))
-          : [h('p', { class: 'dica' }, cong ? 'Nenhum cargo nesta congregação.' : 'Escolha a congregação para ver os cargos.')]));
+          : [h('p', { class: 'dica' }, cong ? 'Esta congregação ainda não tem cargos.' : 'Escolha a congregação para ver os cargos.')]));
     };
     const seletor = h('select', { name: 'congregacao_id', required: true, onchange: () => desenharCaixas(seletor.value) },
       opcoes([{ valor: '', rotulo: 'Escolha…' }]), escolhaCong(congs.filter((c) => c.ativa)));
@@ -54,7 +54,7 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       botao: 'Enviar convite',
       campos: [
         campo('Nome completo', h('input', { name: 'nome', required: true, maxlength: 120, autocomplete: 'off' })),
-        campo('E-mail', h('input', { name: 'email', type: 'email', required: true, autocomplete: 'off' }), 'A pessoa recebe um link para criar a própria senha.'),
+        campo('E-mail', h('input', { name: 'email', type: 'email', required: true, autocomplete: 'off' }), 'A pessoa receberá um link para criar a própria senha.'),
         campo('Congregação', seletor),
         campo('Função', h('select', { name: 'papel', required: true, value: 'obreiro' },
           // Presbítero não se cria por convite (a função do banco recusa).
@@ -76,7 +76,7 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
 
   const definirCargos = (p: Pessoa) => {
     const onde = congs.filter((c) => vinculos.some((v) => v.perfil_id === p.id && v.congregacao_id === c.id));
-    if (!onde.length) return avisar(`${p.nome} ainda não está ligado(a) a nenhuma congregação.`, true);
+    if (!onde.length) return avisar(`${p.nome} ainda não faz parte de nenhuma congregação no sistema.`, true);
     const tem = (cong: string) => new Set(atribuidos.filter((a) => a.perfil_id === p.id && a.congregacao_id === cong).map((a) => a.cargo_id));
     const caixas = h('fieldset', { class: 'grupo' });
     const desenharCaixas = (cong: string) => caixas.replaceChildren(
@@ -103,15 +103,18 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
   };
 
   topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: convidar }, 'Convidar pessoa'));
-  if (!gente.length) return alvo.replaceChildren(vazio('Ninguém cadastrado', 'Convide a primeira pessoa.'));
+  if (!gente.length) return alvo.replaceChildren(vazio('Ainda não há pessoas cadastradas', 'Toque em “Convidar pessoa” para chamar a primeira.'));
 
-  const busca = h('input', { type: 'search', placeholder: 'Digite um nome' });
+  const busca = h('input', { type: 'search', placeholder: 'Digite o nome da pessoa', enterkeyhint: 'search' });
+  // Procurar "joao" também encontra "João".
+  const simples = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const nada = h('p', { class: 'suave', role: 'status' });
   const itens = gente.map((p) => {
     const dele = vinculos.filter((v) => v.perfil_id === p.id);
     const seus = [...new Set(atribuidos.filter((a) => a.perfil_id === p.id).map((a) => nomeCargo.get(a.cargo_id)).filter(Boolean))];
-    return h('li', { class: 'pessoa', 'data-nome': p.nome.toLocaleLowerCase('pt-BR') },
+    return h('li', { class: 'pessoa', 'data-nome': simples(p.nome) },
       h('div', {},
-        h('h2', {}, p.nome, p.id === acesso.id ? ' (você)' : ''),
+        h('h2', { dir: 'auto' }, p.nome, p.id === acesso.id ? ' (você)' : ''),
         h('p', { class: 'suave' }, dele.length
           ? dele.map((v) => `${PAPEIS[v.papel] ?? v.papel} · ${nomeCong.get(v.congregacao_id) ?? 'congregação'}`).join('; ')
           : 'Sem congregação'),
@@ -120,8 +123,13 @@ export const pessoas: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       h('button', { type: 'button', class: 'mini', 'aria-label': `Cargos de ${p.nome}`, onclick: () => definirCargos(p) }, 'Cargos'));
   });
   busca.addEventListener('input', () => {
-    const q = busca.value.trim().toLocaleLowerCase('pt-BR');
-    for (const li of itens) li.hidden = !li.dataset.nome!.includes(q);
+    const q = simples(busca.value);
+    let visiveis = 0;
+    for (const li of itens) {
+      li.hidden = !li.dataset.nome!.includes(q);
+      if (!li.hidden) visiveis++;
+    }
+    nada.textContent = visiveis ? '' : 'Nenhuma pessoa encontrada com esse nome.';
   });
-  alvo.replaceChildren(h('div', { class: 'filtro' }, campo('Buscar', busca)), h('ul', { class: 'lista' }, itens));
+  alvo.replaceChildren(h('div', { class: 'filtro' }, campo('Procurar pessoa', busca)), h('ul', { class: 'lista' }, itens), nada);
 };

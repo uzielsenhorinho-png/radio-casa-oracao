@@ -4,17 +4,17 @@ import Porta from '../../components/Porta.astro';
 
 const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
 ---
-<Base titulo="Entrar no painel" descricao="Acesso restrito à liderança e aos obreiros." semIndexar>
+<Base titulo="Entrar" descricao="Área restrita à liderança e aos obreiros." semIndexar>
   <div class="fundo">
     <div class="caixa">
       <div class="caixa-porta"><Porta class="porta-entrada" /></div>
       <div class="caixa-form">
-      <h1 id="titulo" tabindex="-1">Área restrita</h1>
-      <p class="apoio" id="apoio">Acesso para a liderança e os obreiros.</p>
+      <h1 id="titulo" tabindex="-1">Que bom ter você aqui</h1>
+      <p class="apoio" id="apoio">Área restrita para a liderança e os obreiros.</p>
 
       {!configurado && (
         <p class="preparo" id="preparo">
-          <strong>Sistema em preparação.</strong> O acesso ao painel ainda não está disponível.
+          <strong>Sistema em preparação.</strong> Ainda não é possível entrar. Volte em breve.
         </p>
       )}
 
@@ -24,14 +24,15 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
         <fieldset disabled>
           <div class="campo">
             <label for="email">E-mail</label>
-            <input id="email" name="email" type="email" autocomplete="username" required />
+            <input id="email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" enterkeyhint="next" required />
           </div>
           <div class="campo">
             <label for="senha">Senha</label>
-            <input id="senha" name="senha" type="password" autocomplete="current-password" required />
+            <input id="senha" name="senha" type="password" autocomplete="current-password" enterkeyhint="go" required />
           </div>
+          <label class="ver-senha"><input type="checkbox" data-mostrar-senha /> Mostrar a senha</label>
           <button class="botao" type="submit">Entrar</button>
-          <button class="link" type="button" data-ir="esqueci">Esqueci a senha</button>
+          <button class="link" type="button" data-ir="esqueci">Esqueci minha senha</button>
         </fieldset>
       </form>
 
@@ -41,22 +42,23 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
             <label for="email-esqueci">E-mail</label>
             <input id="email-esqueci" name="email" type="email" autocomplete="username" required />
           </div>
-          <button class="botao" type="submit">Enviar link</button>
-          <button class="link" type="button" data-ir="entrar">Voltar</button>
+          <button class="botao" type="submit">Enviar o link</button>
+          <button class="link" type="button" data-ir="entrar">Voltar para a entrada</button>
         </fieldset>
       </form>
 
       <form id="nova-senha" method="post" hidden>
         <fieldset>
           <div class="campo">
-            <label for="nova">Nova senha (10 caracteres ou mais)</label>
+            <label for="nova">Nova senha (pelo menos 10 letras ou números)</label>
             <input id="nova" name="nova" type="password" autocomplete="new-password" minlength="10" required />
           </div>
           <div class="campo">
-            <label for="repetida">Repita a senha</label>
+            <label for="repetida">Digite a senha de novo</label>
             <input id="repetida" name="repetida" type="password" autocomplete="new-password" minlength="10" required />
           </div>
-          <button class="botao" type="submit">Salvar senha</button>
+          <label class="ver-senha"><input type="checkbox" data-mostrar-senha /> Mostrar a senha</label>
+          <button class="botao" type="submit">Salvar minha senha</button>
         </fieldset>
       </form>
 
@@ -64,27 +66,27 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
         <fieldset>
           <div id="cadastro" hidden>
             <ol>
-              <li>Instale um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator ou outro).</li>
-              <li>No aplicativo, toque em adicionar e leia o código abaixo.</li>
-              <li>Digite os 6 números que aparecerem.</li>
+              <li>Instale no celular um aplicativo de códigos (Google Authenticator, Microsoft Authenticator ou outro).</li>
+              <li>No aplicativo, toque em adicionar e aponte a câmera para o quadrado abaixo.</li>
+              <li>Digite aqui os 6 números que aparecerem.</li>
             </ol>
-            <img id="qr" alt="Código QR para o aplicativo autenticador" width="200" height="200" />
+            <div id="qr-caixa"></div>
             <details>
-              <summary>Não consigo ler o código</summary>
-              <p>Digite esta chave no aplicativo: <code id="chave-manual"></code></p>
+              <summary>A câmera não conseguiu ler</summary>
+              <p>Digite esta sequência no aplicativo: <code id="chave-manual"></code></p>
             </details>
           </div>
           <div class="campo">
             <label for="digitos">Código de 6 números</label>
             <input id="digitos" name="digitos" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
           </div>
-          <button class="botao" type="submit">Confirmar</button>
+          <button class="botao" type="submit">Confirmar código</button>
           <button class="link" type="button" data-cancelar>Sair desta conta</button>
         </fieldset>
       </form>
 
       <p class="retorno" id="retorno" role="status"></p>
-      <noscript><p class="preparo">Ative o JavaScript para entrar.</p></noscript>
+      <noscript><p class="preparo">Para entrar, ative o JavaScript nas configurações do navegador.</p></noscript>
       </div>
     </div>
   </div>
@@ -106,17 +108,21 @@ const configurado = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.e
   .caixa-form { padding: 28px clamp(20px, 5vw, 40px) 36px; align-self: center; }
   .caixa-form h1 { font-size: clamp(28px, 7vw, 32px); color: var(--cor-titulo); }
   .apoio { color: var(--cor-texto-suave); margin: 6px 0 22px; }
-  .preparo { text-align: left; padding: 14px 16px; border-radius: 12px; background: #fdf0cf; border: 1px solid #a97c2f; color: #2b2410; margin-bottom: 22px; }
+  .preparo { text-align: left; padding: 14px 16px; border-radius: 12px; background: var(--alerta-fundo); border: 1px solid var(--alerta-borda); color: var(--alerta-texto); margin-bottom: 22px; }
   fieldset { border: 0; display: grid; gap: 16px; text-align: left; min-width: 0; }
+  .ver-senha { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-block: -8px; cursor: pointer; }
+  .ver-senha input { width: 20px; height: 20px; accent-color: var(--cor-botao); }
   .link { min-height: 44px; background: none; border: 0; cursor: pointer; font: 600 15px var(--fonte-corpo); color: var(--cor-link); text-decoration: underline; text-underline-offset: 3px; }
   #cadastro { display: grid; gap: 12px; }
   #cadastro ol { padding-left: 20px; font-size: 15px; }
-  #qr { justify-self: center; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--cor-borda); }
+  #qr-caixa { justify-self: center; min-width: 200px; min-height: 200px; }
+  #qr-caixa :global(img) { display: block; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--cor-borda); }
   summary { cursor: pointer; color: var(--cor-link); font-size: 14px; }
   code { display: block; font-size: 15px; overflow-wrap: anywhere; user-select: all; }
   #digitos { font-size: 24px; letter-spacing: .4em; text-align: center; }
   .retorno { margin-top: 14px; color: var(--cor-titulo); }
-  .retorno:empty { margin: 0; }
+  .retorno.erro { padding: 12px 14px; border-radius: 12px; background: var(--erro-fundo); color: var(--erro-texto); font-weight: 600; }
+  .retorno:empty { margin: 0; padding: 0; }
   @media (min-width: 800px) {
     .caixa { width: min(880px, 100%); display: grid; grid-template-columns: 1fr 1fr; }
     .caixa-form { min-width: 0; }

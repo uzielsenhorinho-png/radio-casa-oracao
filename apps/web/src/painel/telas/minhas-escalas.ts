@@ -20,11 +20,11 @@ export const minhasEscalas: Desenhar = async ({ acesso, alvo, recarregar }) => {
   const lista = todas.filter((m) => m.escalas && m.escalas.data >= hojeIso()).sort((a, b) => a.escalas!.data.localeCompare(b.escalas!.data));
   const nomeCong = new Map(acesso.vinculos.map((v) => [v.congregacao_id, v.congregacao_nome]));
 
-  if (!lista.length) return alvo.replaceChildren(vazio('Nenhuma escala por agora', 'Quando você for escalado, a data aparece aqui para confirmar.'));
+  if (!lista.length) return alvo.replaceChildren(vazio('Nenhuma escala por enquanto', 'Quando chegar a sua vez de servir, a data aparecerá aqui para você confirmar.'));
 
   const responder = (m: Minha, confirmacao: 'confirmado' | 'recusado') => async () => {
     alterou(await sb.from('escala_participantes').update({ confirmacao }).eq('id', m.id).select('id'));
-    await recarregar(confirmacao === 'confirmado' ? 'Presença confirmada.' : 'Resposta registrada: você não vai.');
+    await recarregar(confirmacao === 'confirmado' ? 'Presença confirmada. Obrigado por servir!' : 'Resposta enviada: você não poderá ir.');
   };
 
   alvo.replaceChildren(h('ul', { class: 'lista estreita' }, lista.map((m) => {
@@ -38,7 +38,7 @@ export const minhasEscalas: Desenhar = async ({ acesso, alvo, recarregar }) => {
       e.observacao && h('p', { class: 'corrido' }, e.observacao),
       h('p', { class: 'etiquetas' }, selo(rotulo, tipo)),
       h('div', { class: 'responder', role: 'group', 'aria-label': `Sua resposta para ${e.titulo}` },
-        acao('Vou', responder(m, 'confirmado'), { classe: 'resposta sim', pressionado: m.confirmacao === 'confirmado' }),
-        acao('Não vou poder', responder(m, 'recusado'), { classe: 'resposta nao', pressionado: m.confirmacao === 'recusado' })));
+        acao('Vou servir', responder(m, 'confirmado'), { classe: 'resposta sim', pressionado: m.confirmacao === 'confirmado' }),
+        acao('Não poderei ir', responder(m, 'recusado'), { classe: 'resposta nao', pressionado: m.confirmacao === 'recusado' })));
   })));
 };

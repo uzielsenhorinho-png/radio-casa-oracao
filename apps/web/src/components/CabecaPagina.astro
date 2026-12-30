@@ -1,17 +1,34 @@
 ---
-interface Props { etiqueta: string; titulo: string; destaque: string }
-const { etiqueta, titulo, destaque } = Astro.props;
+/** Capa das páginas internas: foto grande com o título por cima. */
+interface Props { titulo: string; destaque: string; simples?: boolean; foco?: string }
+const { titulo, destaque, simples = false, foco } = Astro.props;
 ---
-<div class="cabeca escuro">
-  <p class="olho">{etiqueta}</p>
-  <h1>{titulo} <em>{destaque}</em></h1>
-  <p class="apoio"><slot /></p>
+<div class:list={['cabeca', { simples }]}>
+  {!simples && <div class="cabeca-foto" style={foco && `--foco:${foco}`}><slot name="foto" /></div>}
+  <div class="cabeca-texto">
+    <h1>{titulo} <em>{destaque}</em></h1>
+    <p><slot /></p>
+  </div>
 </div>
 
 <style>
-  .cabeca { color: var(--cor-marca-texto); padding: 48px var(--margem) 56px; background: var(--cor-marca); }
-  .olho { font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-marca-destaque); margin-bottom: 10px; }
-  h1 { font-size: clamp(38px, 5vw, 60px); }
+  .cabeca { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: max(460px, 72svh); background: #11100f; color: #fff; }
+  .cabeca-foto { position: absolute; inset: 0; z-index: -1; }
+  .cabeca-foto :global(picture), .cabeca-foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .cabeca-foto :global(img) { object-position: var(--foco, 50% 50%); }
+  .cabeca-foto::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(10, 9, 14, .78), rgba(10, 9, 14, 0) 34%),
+      linear-gradient(to top, rgba(10, 9, 14, .94) 0%, rgba(10, 9, 14, .7) 32%, rgba(10, 9, 14, .1) 70%);
+  }
+  .cabeca-texto { width: 100%; padding: 120px var(--margem) clamp(40px, 6vw, 80px); }
+  .cabeca h1 { font-size: clamp(44px, 7.4vw, 96px); max-width: 14ch; color: #fff; }
   h1 em { color: var(--cor-marca-destaque); }
-  .apoio { margin-top: 14px; max-width: 56ch; color: var(--cor-marca-suave); }
+  p { margin-top: 18px; max-width: 46ch; font-size: clamp(17px, 1.6vw, 20px); color: #ece9e4; }
+  .simples { min-height: 0; background: var(--cor-fundo-alt); color: var(--cor-texto); }
+  .simples .cabeca-texto { padding-block: 64px 48px; }
+  .cabeca.simples h1 { color: var(--cor-titulo); font-size: clamp(40px, 6vw, 72px); }
+  .simples h1 em { color: var(--cor-acento); }
+  .simples p { color: var(--cor-texto-suave); }
 </style>

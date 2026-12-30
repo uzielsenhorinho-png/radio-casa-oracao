@@ -4,16 +4,22 @@ const bruto = (import.meta.env.PUBLIC_RADIO_URL ?? '').trim();
 const url = /^https?:\/\//i.test(bruto) ? bruto : '';
 ---
 <div class="player" data-estado="parado">
-  <button type="button" class="tocar" disabled aria-label={url ? 'Ouvir a rádio ao vivo' : 'Transmissão ainda não disponível'}>
+  {url ? (
+  <button type="button" class="tocar" disabled aria-label="Ouvir a rádio ao vivo">
     <svg class="ic-tocar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
     <svg class="ic-pausar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
   </button>
+  ) : (
+    <button type="button" class="tocar" disabled aria-label="Rádio desligada por enquanto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+    </button>
+  )}
   <div class="texto">
-    <p class="rotulo">{url && <span class="ponto" aria-hidden="true"></span>}Ao vivo</p>
-    <p class="titulo">{url ? 'Rádio Casa de Oração' : 'Transmissão em breve'}</p>
-    <p class="status" role="status">{url ? 'Toque para ouvir' : 'Estamos preparando a rádio.'}</p>
+    <p class="rotulo">{url && <span class="ponto" aria-hidden="true"></span>}{url ? 'Rádio ao vivo' : 'Player'}</p>
+    <p class="titulo">Rádio Casa de Oração</p>
+    <p class="status" role="status">{url ? 'Toque para ouvir' : 'Desligada por enquanto'}</p>
   </div>
-  <div class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  {url && <div class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>}
   {url && <audio preload="none" data-src={url}></audio>}
 </div>
 
@@ -39,7 +45,7 @@ const url = /^https?:\/\//i.test(bruto) ? bruto : '';
     };
     const falhar = () => {
       if (player.dataset.estado === 'parado') return;
-      mudar('erro', 'Não foi possível conectar. Tente novamente.');
+      mudar('erro', 'Não foi possível conectar. Tente de novo.');
     };
 
     botao.disabled = false;
@@ -63,12 +69,12 @@ const url = /^https?:\/\//i.test(bruto) ? bruto : '';
 <style>
   .player {
     display: flex; align-items: center; gap: 18px; max-width: 480px; padding: 16px 22px 16px 18px;
-    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .18);
+    background: rgba(8, 14, 40, .24); border: 1px solid rgba(255, 255, 255, .18);
     border-radius: 20px; backdrop-filter: blur(8px);
   }
   .tocar {
     width: 58px; height: 58px; border-radius: 50%; border: 0; flex-shrink: 0; cursor: pointer;
-    display: grid; place-items: center; background: var(--cor-marca-destaque); color: #17130a;
+    display: grid; place-items: center; background: var(--cor-marca-destaque); color: var(--player-icone, #1d1007);
     box-shadow: 0 0 0 6px rgba(255, 255, 255, .14); transition: transform .15s;
   }
   .tocar:active:not(:disabled) { transform: scale(.95); }
@@ -77,17 +83,18 @@ const url = /^https?:\/\//i.test(bruto) ? bruto : '';
   .ic-pausar, [data-estado='tocando'] .ic-tocar, [data-estado='carregando'] .ic-tocar { display: none; }
   [data-estado='tocando'] .ic-pausar, [data-estado='carregando'] .ic-pausar { display: block; }
   .texto { min-width: 0; line-height: 1.35; }
-  .rotulo { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: #ffd9d2; }
+  .rotulo { font-size: 13px; font-weight: 600; color: var(--cor-marca-destaque); }
   .ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 7px; }
   .titulo { font-weight: 600; margin-top: 2px; }
   .status { font-size: 13px; color: var(--cor-marca-suave); }
   .barras { margin-left: auto; display: flex; align-items: flex-end; gap: 3px; height: 28px; }
-  .barras i { width: 3px; height: 30%; border-radius: 2px; background: rgba(255, 255, 255, .4); }
-  .barras i:nth-child(2n) { height: 65%; }
-  .barras i:nth-child(3n + 1) { height: 45%; }
+  .barras i { width: 3px; height: 100%; transform-origin: bottom; transform: scaleY(.3); border-radius: 2px; background: rgba(255, 255, 255, .4); }
+  .barras i:nth-child(2n) { transform: scaleY(.65); }
+  .barras i:nth-child(3n + 1) { transform: scaleY(.45); }
   [data-estado='tocando'] .barras i { background: var(--cor-marca-destaque); animation: onda .9s ease-in-out infinite alternate; }
   [data-estado='tocando'] .barras i:nth-child(2n) { animation-delay: -.4s; }
   [data-estado='tocando'] .barras i:nth-child(3n) { animation-delay: -.7s; }
-  @keyframes onda { from { height: 20%; } to { height: 100%; } }
+  @keyframes onda { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) { .barras i { animation: none !important; } }
   @media (max-width: 420px) { .barras { display: none; } }
 </style>

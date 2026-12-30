@@ -24,15 +24,15 @@ export const avisos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
 
   const editar = (a?: Aviso) => abrirJanela({
     titulo: a ? 'Editar aviso' : 'Novo aviso',
-    botao: a ? 'Salvar' : 'Publicar',
+    botao: a ? 'Salvar alterações' : 'Publicar aviso',
     campos: [
-      campo('Para qual congregação', h('select', { name: 'congregacao_id', value: a?.congregacao_id ?? onde[0]?.valor ?? '' }, opcoes(onde))),
+      campo('Para qual congregação?', h('select', { name: 'congregacao_id', value: a?.congregacao_id ?? onde[0]?.valor ?? '' }, opcoes(onde))),
       campo('Título', h('input', { name: 'titulo', required: true, maxlength: 120, value: a?.titulo ?? '' })),
-      campo('Texto', h('textarea', { name: 'texto', required: true, rows: 5, value: a?.texto ?? '' })),
-      h('fieldset', { class: 'grupo' }, h('legend', {}, 'Quem deve ver'),
-        h('p', { class: 'dica' }, 'Sem nada marcado, todos veem.'),
+      campo('Mensagem', h('textarea', { name: 'texto', required: true, rows: 5, value: a?.texto ?? '' })),
+      h('fieldset', { class: 'grupo' }, h('legend', {}, 'Quem deve receber?'),
+        h('p', { class: 'dica' }, 'Se nada for marcado, todos recebem.'),
         (Object.keys(PAPEIS) as Papel[]).map((p) => marcacao('papel', p, PAPEIS[p], a?.destinatarios?.includes(p)))),
-      marcacao('publico', 's', 'Mostrar também no site público (qualquer pessoa vê)', a?.publico),
+      marcacao('publico', 's', 'Mostrar também no site (qualquer pessoa poderá ler)', a?.publico),
     ],
     async enviar(f) {
       const registro = {
@@ -41,12 +41,12 @@ export const avisos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       };
       if (a) alterou(await sb.from('avisos').update(registro).eq('id', a.id).select('id'));
       else dados(await sb.from('avisos').insert(registro));
-      await recarregar('Aviso salvo.');
+      await recarregar(a ? 'Aviso atualizado.' : 'Aviso publicado.');
     },
   });
 
   if (gestor && onde.length) topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, 'Novo aviso'));
-  if (!lista.length) return alvo.replaceChildren(vazio('Nenhum aviso', 'Quando houver um recado para você, ele aparece aqui.'));
+  if (!lista.length) return alvo.replaceChildren(vazio('Nenhum aviso por enquanto', 'Quando houver um recado para você, ele aparecerá aqui.'));
 
   alvo.replaceChildren(h('ul', { class: 'lista' }, lista.map((a) =>
     h('li', { class: 'cartao' },
@@ -55,7 +55,7 @@ export const avisos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       h('p', { class: 'corrido' }, a.texto),
       podeMudar(a) && h('p', { class: 'etiquetas' },
         selo(a.destinatarios?.length ? a.destinatarios.map((p) => PAPEIS[p] ?? p).join(', ') : 'Todos'),
-        a.publico && selo('Público no site', 'alerta')),
+        a.publico && selo('Aparece no site', 'alerta')),
       podeMudar(a) && h('div', { class: 'acoes' },
         h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${a.titulo}`, onclick: () => editar(a) }, 'Editar'),
         acao('Apagar', async () => {

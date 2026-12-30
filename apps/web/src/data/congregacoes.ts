@@ -8,3 +8,15 @@ export interface Congregacao {
 }
 
 export const congregacoes: readonly Congregacao[] = [];
+
+/** Cidades informadas pela igreja. Os endereços ainda serão enviados. */
+export const cidades: readonly { nome: string; uf: string; nota?: string }[] = [
+  { nome: 'Alvorada', uf: 'RS', nota: 'Sede' },
+  { nome: 'Porto Alegre', uf: 'RS' },
+  { nome: 'Viamão', uf: 'RS' },
+  { nome: 'Canoas', uf: 'RS' },
+  { nome: 'Gravataí', uf: 'RS' },
+  { nome: 'Sapiranga', uf: 'RS' },
+  { nome: 'Estância Velha', uf: 'RS' },
+  { nome: 'Santa Catarina', uf: 'SC', nota: 'Cidade a confirmar' },
+];

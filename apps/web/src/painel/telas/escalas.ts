@@ -10,19 +10,35 @@ interface Escala { id: string; congregacao_id: string; titulo: string; data: str
 interface Membro { perfil_id: string; papel: Papel; congregacao_id: string; perfis: { nome: string; ativo: boolean } | null }
 
 export const SITUACAO = {
-  pendente: ['Sem resposta', 'alerta'],
+  pendente: ['Aguardando resposta', 'alerta'],
   confirmado: ['Confirmado', 'ok'],
-  recusado: ['Não vai', 'erro'],
+  recusado: ['Não poderá ir', 'erro'],
 } as const;
 
 let passadas = false;
+/** Acima disto, a lista de pessoas fica recolhida. */
+const VISIVEIS = 8;
+
+/** Listas grandes mostram as primeiras pessoas e um botão para ver o resto. */
+function recolher(lista: HTMLUListElement) {
+  const resto = [...lista.children].slice(VISIVEIS) as HTMLElement[];
+  if (!resto.length) return lista;
+  for (const li of resto) li.hidden = true;
+  const botao = h('button', { type: 'button', class: 'mini' }, `Ver todas as ${lista.children.length.toLocaleString('pt-BR')} pessoas`);
+  botao.addEventListener('click', () => {
+    for (const li of resto) li.hidden = false;
+    botao.parentElement!.remove();
+  });
+  lista.append(h('li', { class: 'ver-mais' }, botao));
+  return lista;
+}
 
 export const escalas: Desenhar = async (ctx) => {
   const { acesso, alvo, topo, recarregar } = ctx;
   const sb = supabase();
   const minhas = await congregacoesQueAdministra(acesso);
   const ids = minhas.map((c) => c.id);
-  if (!ids.length) return alvo.replaceChildren(vazio('Nenhuma congregação', 'Ainda não há congregação para montar escalas.'));
+  if (!ids.length) return alvo.replaceChildren(vazio('Nenhuma congregação', 'Ainda não há uma congregação para organizar escalas.'));
 
   const consulta = sb.from('escalas')
     .select('id, congregacao_id, titulo, data, hora, local, observacao, escala_participantes(id, escala_id, perfil_id, funcao, confirmacao)')
@@ -43,7 +59,7 @@ export const escalas: Desenhar = async (ctx) => {
       campo('Data', h('input', { name: 'data', type: 'date', required: true, value: e?.data ?? '' })),
       campo('Horário', h('input', { name: 'hora', type: 'time', value: e?.hora?.slice(0, 5) ?? '' })),
       campo('Local', h('input', { name: 'local', value: e?.local ?? '' })),
-      campo('Observação', h('textarea', { name: 'observacao', rows: 3, value: e?.observacao ?? '' })),
+      campo('Orientações (opcional)', h('textarea', { name: 'observacao', rows: 3, value: e?.observacao ?? '' })),
     ],
     async enviar(f) {
       const registro = { titulo: texto(f, 'titulo'), data: texto(f, 'data'), hora: opcional(f, 'hora'), local: opcional(f, 'local'), observacao: opcional(f, 'observacao') };
@@ -64,15 +80,15 @@ export const escalas: Desenhar = async (ctx) => {
     }
     const livres = [...funcoes].map(([id, f]) => ({ valor: id, rotulo: `${nome.get(id)} — ${f.join(', ')}` })).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
     abrirJanela({
-      titulo: 'Adicionar participante',
+      titulo: 'Adicionar à escala',
       botao: 'Adicionar',
       campos: [
-        campo('Pessoa', h('select', { name: 'perfil_id', required: true }, opcoes([{ valor: '', rotulo: livres.length ? 'Escolha…' : 'Todos já estão na escala' }, ...livres]))),
-        campo('O que vai fazer (opcional)', h('input', { name: 'funcao', placeholder: 'Ex.: Portaria' })),
+        campo('Pessoa', h('select', { name: 'perfil_id', required: true }, opcoes([{ valor: '', rotulo: livres.length ? 'Escolha…' : 'Todos já estão nesta escala' }, ...livres]))),
+        campo('O que a pessoa vai fazer? (opcional)', h('input', { name: 'funcao', placeholder: 'Ex.: Portaria' })),
       ],
       async enviar(f) {
         dados(await sb.from('escala_participantes').insert({ escala_id: e.id, perfil_id: texto(f, 'perfil_id'), funcao: opcional(f, 'funcao') }));
-        await recarregar('Participante adicionado.');
+        await recarregar('Pessoa adicionada à escala.');
       },
     });
   };
@@ -83,7 +99,7 @@ export const escalas: Desenhar = async (ctx) => {
       h('button', { type: 'button', 'aria-pressed': String(passadas === valor), onclick: () => { passadas = valor; void recarregar(); } }, rotulo)));
 
   if (!lista.length) {
-    alvo.replaceChildren(abas, vazio(passadas ? 'Sem escalas anteriores' : 'Nenhuma escala marcada', 'Crie uma escala e adicione quem vai servir.'));
+    alvo.replaceChildren(abas, vazio(passadas ? 'Nenhuma escala anterior' : 'Nenhuma escala marcada', passadas ? 'As escalas que já passaram aparecem aqui.' : 'Toque em “Nova escala” para criar a primeira e adicionar quem vai servir.'));
     return;
   }
 
@@ -97,9 +113,9 @@ export const escalas: Desenhar = async (ctx) => {
         h('p', { class: 'suave' }, [nomeCong.get(e.congregacao_id), e.local].filter(Boolean).join(' · ')),
         e.observacao && h('p', { class: 'corrido' }, e.observacao),
         partes.length > 0 && h('p', { class: 'etiquetas' },
-          conta('confirmado') > 0 && selo(`${conta('confirmado')} ${conta('confirmado') === 1 ? 'confirmado' : 'confirmados'}`, 'ok'),
-          conta('pendente') > 0 && selo(`${conta('pendente')} sem resposta`, 'alerta'),
-          conta('recusado') > 0 && selo(`${conta('recusado')} ${conta('recusado') === 1 ? 'não vai' : 'não vão'}`, 'erro')),
+          conta('confirmado') > 0 && selo(`${conta('confirmado').toLocaleString('pt-BR')} ${conta('confirmado') === 1 ? 'confirmado' : 'confirmados'}`, 'ok'),
+          conta('pendente') > 0 && selo(`${conta('pendente').toLocaleString('pt-BR')} aguardando resposta`, 'alerta'),
+          conta('recusado') > 0 && selo(`${conta('recusado').toLocaleString('pt-BR')} ${conta('recusado') === 1 ? 'não poderá ir' : 'não poderão ir'}`, 'erro')),
         h('div', { class: 'acoes' },
           h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${e.titulo}`, onclick: () => editar(e) }, 'Editar'),
           acao('Apagar', async () => {
@@ -107,20 +123,20 @@ export const escalas: Desenhar = async (ctx) => {
             await recarregar('Escala apagada.');
           }, { classe: 'mini perigo', confirmar: `Apagar a escala “${e.titulo}”?`, descricao: `Apagar ${e.titulo}` }))),
       h('div', { class: 'escala-gente' },
-        h('h3', {}, 'Participantes'),
+        h('h3', {}, 'Quem vai servir'),
         partes.length
-          ? h('ul', { class: 'linhas' }, partes.map((p) => {
+          ? recolher(h('ul', { class: 'linhas' }, partes.map((p) => {
               const quem = nome.get(p.perfil_id) ?? 'Pessoa de outra congregação';
               const [rotulo, tipo] = SITUACAO[p.confirmacao];
               return h('li', {},
-                h('span', {}, h('strong', {}, quem), p.funcao && h('span', { class: 'suave' }, ` · ${p.funcao}`)),
+                h('span', {}, h('strong', { dir: 'auto' }, quem), p.funcao && h('span', { class: 'suave' }, ` · ${p.funcao}`)),
                 selo(rotulo, tipo),
-                acao('Tirar', async () => {
+                acao('Retirar', async () => {
                   alterou(await sb.from('escala_participantes').delete().eq('id', p.id).select('id'));
-                  await recarregar('Participante removido.');
-                }, { confirmar: `Tirar ${quem} desta escala?`, descricao: `Tirar ${quem}` }));
-            }))
-          : h('p', { class: 'suave' }, 'Ninguém na escala ainda.'),
+                  await recarregar('Pessoa retirada da escala.');
+                }, { confirmar: `Retirar ${quem} desta escala?`, descricao: `Retirar ${quem}` }));
+            })))
+          : h('p', { class: 'suave' }, 'Ainda não há ninguém nesta escala.'),
         h('button', { type: 'button', class: 'mini', onclick: () => adicionar(e) }, 'Adicionar pessoa')));
   })));
 };

@@ -2,7 +2,20 @@
 @import './temas/claridade.css';
 @import './temas/vigilia.css';
 
-:root { --margem: clamp(20px, 6vw, 96px); --raio-pill: 999px; }
+:root {
+  --margem: clamp(20px, 6vw, 96px); --raio-pill: 999px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  /* áreas seguras do celular (entalhe e barra de gestos) */
+  --seguro-topo: env(safe-area-inset-top, 0px); --seguro-baixo: env(safe-area-inset-bottom, 0px);
+  --seguro-esq: env(safe-area-inset-left, 0px); --seguro-dir: env(safe-area-inset-right, 0px);
+}
+/* Cores de estado: valores de reserva (cada tema ajusta as suas). */
+:where(:root) {
+  --cor-superficie-hover: var(--cor-fundo-alt); --cor-destaque-suave: var(--cor-fundo-alt);
+  --cor-desab-fundo: #e6e7ee; --cor-desab-texto: #596076;
+  --ok-fundo: #e4f3e8; --ok-texto: #1b5e37; --erro-fundo: #fcebe7; --erro-texto: #9f2b1e;
+  --alerta-fundo: #fff1d0; --alerta-texto: #6b4700; --alerta-borda: #b98a2e;
+}
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -12,13 +25,28 @@ body {
   background: var(--cor-fundo);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 main { flex: 1; display: flex; flex-direction: column; }
 main > * { flex-shrink: 0; width: 100%; }
 a { color: var(--cor-link); text-underline-offset: 3px; }
+a, button, input, select, textarea, label, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, summary, .botao, nav a { -webkit-user-select: none; user-select: none; }
+p, li { text-wrap: pretty; }
+time { font-variant-numeric: tabular-nums; }
+::selection { background: var(--cor-marca-destaque); color: #1d1007; }
+input, textarea { caret-color: var(--cor-acento); }
 img, svg { max-width: 100%; }
+picture, img { display: block; }
+section[id] { scroll-margin-top: 16px; }
+@media (prefers-reduced-motion: no-preference) { html:focus-within { scroll-behavior: smooth; } }
+
+/* Foto da porta: cada modo mostra a sua. */
+.so-noite { display: none !important; }
+:is([data-modo='escuro'], [data-tema='vigilia']) .so-claro { display: none !important; }
+:is([data-modo='escuro'], [data-tema='vigilia']) .so-noite { display: block !important; }
 [hidden] { display: none !important; }
 
 h1, h2, h3 { font-family: var(--fonte-titulo); line-height: 1.08; font-weight: var(--peso-titulo); text-wrap: balance; }
@@ -36,20 +64,19 @@ h2 { font-size: clamp(34px, 4vw, 44px); color: var(--cor-titulo); margin: 4px 0 
 
 .secao { padding: clamp(56px, 8vw, 96px) var(--margem); }
 .secao-alt { background: var(--cor-fundo-alt); }
-.etiqueta { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-link); font-weight: 600; }
+.etiqueta { font-size: 14px; color: var(--cor-link); font-weight: 600; }
 
 .botao {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 0 24px; border-radius: var(--raio-botao); border: 1px solid var(--cor-botao);
   background: var(--cor-botao); color: var(--cor-botao-texto);
   font: 600 16px var(--fonte-corpo); text-decoration: none; cursor: pointer;
-  transition: background-color .2s, transform .15s;
+  transition: background-color .15s ease, transform .14s var(--ease-out);
 }
-.botao:hover:not(:disabled) { background: var(--cor-botao-hover); }
-.botao:active:not(:disabled) { transform: scale(.98); }
-.botao:disabled { opacity: .55; cursor: not-allowed; }
+.botao:active:not(:disabled) { transform: scale(.97); }
+.botao:disabled { background: var(--cor-desab-fundo); border-color: var(--cor-desab-fundo); color: var(--cor-desab-texto); cursor: not-allowed; }
 .botao-contorno { background: transparent; color: var(--cor-link); }
-.botao-contorno:hover:not(:disabled) { background: var(--cor-fundo-alt); }
+.botao-contorno:disabled { background: transparent; }
 
 .cartao {
   background: var(--cor-superficie); border: 1px solid var(--cor-borda);
@@ -59,7 +86,8 @@ h2 { font-size: clamp(34px, 4vw, 44px); color: var(--cor-titulo); margin: 4px 0 
   text-align: center; padding: 48px 24px; border: 1px dashed var(--cor-acento);
   border-radius: var(--raio); background: var(--cor-superficie);
 }
-.vazio h3 { font-size: 28px; color: var(--cor-titulo); margin-bottom: 8px; }
+.vazio :is(h1, h2, h3) { font-size: 22px; line-height: 1.25; color: var(--cor-titulo); margin: 0 0 8px; }
+.vazio .botao { margin-top: 18px; }
 .vazio p { color: var(--cor-texto-suave); max-width: 46ch; margin: 0 auto; }
 .campo { display: grid; gap: 6px; }
 .campo label { font-weight: 500; font-size: 14px; color: var(--cor-titulo); }
@@ -68,8 +96,31 @@ h2 { font-size: clamp(34px, 4vw, 44px); color: var(--cor-titulo); margin: 4px 0 
   border: 1px solid var(--cor-campo-borda); background: var(--cor-superficie);
   font: 400 16px var(--fonte-corpo); color: var(--cor-texto);
 }
-.campo input:disabled, .campo select:disabled { background: var(--cor-fundo-alt); cursor: not-allowed; }
+.campo input:user-invalid, .campo textarea:user-invalid, .campo select:user-invalid { border-color: var(--erro-texto); background: var(--erro-fundo); }
+.campo input:disabled, .campo select:disabled, .campo textarea:disabled { background: var(--cor-desab-fundo); color: var(--cor-desab-texto); cursor: not-allowed; }
 
+/* iPhone: campos de data e hora vazios não encolhem */
+.campo input[type='date'], .campo input[type='time'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; }
+
+/* Ocupado: o rótulo dá lugar a um giro, sem o botão mudar de tamanho. */
+:is(.botao, .mini, .resposta)[aria-busy='true'] { position: relative; color: transparent; cursor: progress; }
+.botao[aria-busy='true']:disabled { background: var(--cor-botao); border-color: var(--cor-botao); color: transparent; }
+:is(.botao, .mini, .resposta)[aria-busy='true']::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--cor-botao-texto); border-right-color: transparent; animation: girar .7s linear infinite;
+}
+:is(.mini, .resposta, .botao-contorno)[aria-busy='true']::after { border-color: var(--cor-link); border-right-color: transparent; }
+@keyframes girar { to { transform: rotate(1turn); } }
+
+/* Efeitos de mouse só onde existe mouse: no toque eles "grudam". */
+@media (hover: hover) and (pointer: fine) {
+  .botao:hover:not(:disabled) { background: var(--cor-botao-hover); }
+  .botao-contorno:hover:not(:disabled) { background: var(--cor-superficie-hover); }
+  .campo :is(input, select, textarea):hover:not(:disabled) { border-color: var(--cor-acento); }
+}
+
+/* Menos movimento: nada se desloca; as trocas de cor e o aviso de "ocupado" continuam. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .botao:active:not(:disabled) { transform: none; }
+  :is(.botao, .mini, .resposta)[aria-busy='true']::after { animation-duration: 1.6s; }
 }

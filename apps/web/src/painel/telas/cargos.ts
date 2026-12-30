@@ -23,7 +23,7 @@ export const cargos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       h('button', { type: 'button', 'aria-pressed': String(vendoModelos === valor), onclick: () => { modelos = valor; avisar(''); void recarregar(); } }, rotulo)));
   const mostrar = (...partes: (Node | false)[]) => alvo.replaceChildren(...[abas, ...partes].filter((p): p is Node => p !== false));
 
-  if (!vendoModelos && !escolhida) return mostrar(vazio('Nenhuma congregação', 'Os cargos aparecem quando houver uma congregação sob os seus cuidados.'));
+  if (!vendoModelos && !escolhida) return mostrar(vazio('Nenhuma congregação', 'Os cargos aparecem quando houver uma congregação aos seus cuidados.'));
 
   const tabela = vendoModelos ? 'cargos_modelo' : 'cargos';
   const consulta = sb.from(tabela).select('id, nome, descricao, ativo');
@@ -37,7 +37,7 @@ export const cargos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
     campos: [
       campo('Nome do cargo', h('input', { name: 'nome', required: true, value: c?.nome ?? '' })),
       campo('Descrição (opcional)', h('textarea', { name: 'descricao', rows: 3, value: c?.descricao ?? '' })),
-      marcacao('ativo', 's', vendoModelos ? 'Copiar para congregações novas' : 'Cargo em uso', c?.ativo ?? true),
+      marcacao('ativo', 's', vendoModelos ? 'Incluir nas congregações novas' : 'Cargo em uso', c?.ativo ?? true),
     ],
     async enviar(f) {
       const registro = { nome: texto(f, 'nome'), descricao: opcional(f, 'descricao'), ativo: f.has('ativo') };
@@ -54,12 +54,12 @@ export const cargos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
     opcoes(congs.map((c) => ({ valor: c.id, rotulo: c.nome }))));
   const cabeca = seletor
     ? h('div', { class: 'filtro' }, campo('Congregação', seletor))
-    : h('p', { class: 'nota' }, h('strong', {}, 'Modelos são o ponto de partida das congregações novas. '),
-        'Mudar um modelo não altera as listas já criadas.');
+    : h('p', { class: 'nota' }, h('strong', {}, 'Os modelos são a lista inicial de cada congregação nova. '),
+        'Mudar um modelo não altera as listas que já existem.');
 
   if (!lista.length) {
     return mostrar(cabeca, vazio(vendoModelos ? 'Nenhum modelo' : 'Nenhum cargo',
-      vendoModelos ? 'Cadastre os cargos que toda congregação nova deve receber.' : 'Cadastre as funções usadas nesta congregação, como portaria ou louvor.'));
+      vendoModelos ? 'Cadastre os cargos que toda congregação nova deve receber.' : 'Cadastre os cargos desta congregação, como portaria ou louvor.'));
   }
 
   mostrar(cabeca, h('ul', { class: 'lista' }, lista.map((c) =>
@@ -67,6 +67,6 @@ export const cargos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       h('div', {},
         h('h2', {}, c.nome),
         c.descricao && h('p', { class: 'suave' }, c.descricao),
-        !c.ativo && h('p', { class: 'etiquetas' }, selo(vendoModelos ? 'Não é copiado' : 'Fora de uso', 'erro'))),
+        !c.ativo && h('p', { class: 'etiquetas' }, selo(vendoModelos ? 'Não vai para congregações novas' : 'Fora de uso', 'erro'))),
       h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${c.nome}`, onclick: () => editar(c) }, 'Editar')))));
 };

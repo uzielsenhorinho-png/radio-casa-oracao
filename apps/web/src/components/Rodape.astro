@@ -3,28 +3,44 @@ import { caminho } from '../lib/caminho';
 import { igreja } from '../data/igreja';
 const ano = new Date().getFullYear();
 ---
-<footer class="rodape escuro">
-  <div>
+<footer class="rodape">
+  <div class="topo-rodape">
     <p class="nome">{igreja.nome}</p>
-    <p>Rádio Oficial — levando a Palavra a cada lar.</p>
+    <nav aria-label="Rodapé">
+      <ul>
+        <li><a href={caminho('/')}>Início</a></li>
+        <li><a href={caminho('/programacao/')}>Programação</a></li>
+        <li><a href={caminho('/congregacoes/')}>Congregações</a></li>
+        <li><a href={caminho('/sobre/')}>Sobre</a></li>
+      </ul>
+      <ul>
+        <li><a href={igreja.instagram} target="_blank" rel="noopener noreferrer">Instagram<span class="visualmente-oculto"> (abre em outra aba)</span></a></li>
+        <li><a href={caminho('/privacidade/')}>Privacidade</a></li>
+        <li>
+          <a class="restrita" href={caminho('/painel/entrar/')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M6 21V10a6 6 0 0 1 12 0v11M14.500 14.500v.01" /></svg>
+            Área restrita
+          </a>
+        </li>
+      </ul>
+    </nav>
   </div>
-  <ul>
-    <li><a href={igreja.instagram} target="_blank" rel="noopener noreferrer">Instagram<span class="visualmente-oculto"> (abre em nova aba)</span></a></li>
-    <li><a href={caminho('/privacidade/')}>Privacidade</a></li>
-    <li><a href={caminho('/painel/entrar/')}>Área restrita</a></li>
-  </ul>
-  <p class="copia">© {ano} {igreja.nome}</p>
+  <div class="fim">
+    <p>© {ano} {igreja.nome}</p>
+    <p>Imagens ilustrativas, criadas por inteligência artificial. Não são fotos da igreja.</p>
+  </div>
 </footer>
 
 <style>
-  .rodape {
-    display: grid; grid-template-columns: 1fr auto; gap: 24px 40px;
-    padding: 56px var(--margem) 32px; background: var(--cor-marca); color: var(--cor-marca-suave); font-size: 14px;
-  }
-  .nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: 19px; color: var(--cor-marca-texto); }
-  ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 28px; align-items: center; }
-  a { display: inline-block; padding: 10px 0; color: var(--cor-marca-destaque); }
-  .copia { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 20px; font-size: 13px; }
+  .rodape { padding: clamp(56px, 7vw, 96px) var(--margem) calc(28px + var(--seguro-baixo)); background: var(--cor-marca); color: var(--cor-marca-suave); font-size: 15px; }
+  .topo-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; }
+  .nome { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: clamp(26px, 3vw, 40px); line-height: 1.15; letter-spacing: -.02em; color: var(--cor-marca-texto); max-width: 16ch; text-wrap: balance; }
+  nav { display: flex; flex-wrap: wrap; gap: 24px clamp(40px, 7vw, 112px); }
+  ul { list-style: none; }
+  a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--cor-marca-texto); text-decoration: none; }
+  @media (hover: hover) { a:hover { text-decoration: underline; } }
+  .restrita { color: var(--cor-marca-destaque); font-weight: 600; }
+  svg { width: 20px; height: 20px; }
+  .fim { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .18); font-size: 13px; }
   .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (max-width: 640px) { .rodape { grid-template-columns: 1fr; } }
 </style>

@@ -13,7 +13,7 @@ export const programas: readonly Programa[] = [
   { nome: 'Palavra da Manhã', hora: '08:00', dias: [1, 2, 3, 4, 5] },
   { nome: 'Hora do Louvor', hora: '12:00', dias: [2, 3, 4] },
   { nome: 'Culto de Oração', hora: '20:00', dias: [3] },
-  { nome: 'Culto Ao Vivo', hora: '10:00', dias: [0] },
+  { nome: 'Culto ao Vivo', hora: '10:00', dias: [0] },
   { nome: 'Jovens em Oração', hora: '21:00', dias: [5] },
 ];
 

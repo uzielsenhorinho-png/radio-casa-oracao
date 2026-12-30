@@ -2,7 +2,7 @@
 import { caminho } from '../lib/caminho';
 import { supabase, configurado } from './supabase';
 import { carregarAcesso, type Acesso } from './acesso';
-import { TELAS, icone } from './menu';
+import { PESSOAL, TELAS, icone, type Tela } from './menu';
 import { mensagem, sessaoVencida } from './erros';
 import { h, vazio } from './dom';
 import { avisar } from './ui';
@@ -48,7 +48,7 @@ export async function iniciar(id: string, desenhar: Desenhar) {
 
     const tela = TELAS.find((t) => t.id === id);
     if (!tela?.ve(acesso)) {
-      alvo.replaceChildren(vazio('Sem acesso', 'Seu cadastro não inclui esta área. Se precisar dela, fale com o presbítero.'));
+      alvo.replaceChildren(vazio('Esta área não está no seu acesso', 'Se você precisar dela, converse com o presbítero.'));
       return;
     }
 
@@ -80,15 +80,21 @@ export async function iniciar(id: string, desenhar: Desenhar) {
 
 function falhou(alvo: HTMLElement, erro: unknown) {
   alvo.replaceChildren(h('div', { class: 'vazio', role: 'alert' },
-    h('h2', {}, 'Não deu para carregar'),
+    h('h2', {}, 'Não conseguimos abrir esta página'),
     h('p', {}, mensagem(erro)),
     h('button', { type: 'button', class: 'botao', onclick: () => location.reload() }, 'Tentar de novo')));
 }
 
 function montarMenu(acesso: Acesso, atual: string) {
-  const lista = document.querySelector('#menu-lista');
-  lista?.replaceChildren(...TELAS.filter((t) => t.ve(acesso)).map((t) =>
-    h('li', {}, h('a', { href: t.href, 'aria-current': t.id === atual ? 'page' : undefined }, icone(t.icone), h('span', {}, t.nome)))));
+  const item = (t: Tela) =>
+    h('li', {}, h('a', { href: t.href, 'aria-current': t.id === atual ? 'page' : undefined }, icone(t.icone), h('span', {}, t.nome)));
+  const vistas = TELAS.filter((t) => t.ve(acesso));
+  const igreja = vistas.filter((t) => !PESSOAL.includes(t.id));
+  document.querySelector('#menu-lista')?.replaceChildren(
+    ...vistas.filter((t) => PESSOAL.includes(t.id)).map(item),
+    ...(igreja.length
+      ? [h('li', {}, h('p', { class: 'menu-grupo', id: 'menu-igreja' }, 'Organizar a igreja'), h('ul', { 'aria-labelledby': 'menu-igreja' }, igreja.map(item)))]
+      : []));
   const quem = document.querySelector('#quem');
   if (quem) quem.textContent = acesso.nome;
 }

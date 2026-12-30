@@ -1,97 +1,238 @@
 ---
+import { Picture } from 'astro:assets';
 import { caminho } from '../lib/caminho';
+import { foto } from '../lib/foto';
 import Base from '../layouts/Base.astro';
-import Porta from '../components/Porta.astro';
+import FotoPorta from '../components/FotoPorta.astro';
 import RadioPlayer from '../components/RadioPlayer.astro';
-import ProgramacaoHoje from '../components/ProgramacaoHoje.astro';
+import Semana from '../components/Semana.astro';
+import salao from '../assets/salao.png';
+import comunidade from '../assets/comunidade.png';
+import radio from '../assets/radio.png';
+import lamparina from '../assets/lamparina.png';
+import { cidades } from '../data/congregacoes';
 import { igreja } from '../data/igreja';
+
+const fora = { target: '_blank', rel: 'noopener noreferrer' } as const;
 ---
-<Base descricao="Casa de Oração do Senhor Jesus Cristo: rádio, programação da semana e congregações. Palavra, louvor e oração.">
-  <section class="hero escuro" aria-labelledby="titulo">
-    <div class="hero-grade">
-    <div class="dentro">
-      <p class="tag">Rádio Oficial</p>
-      <h1 id="titulo">Casa de Oração do <em>Senhor Jesus Cristo</em></h1>
-      <figure class="verso">
-        <blockquote><p>“{igreja.versiculo}”</p></blockquote>
-        <figcaption>{igreja.referencia}</figcaption>
-      </figure>
-      <p class="lema">A voz da fé, para o seu coração.</p>
+<Base capa="porta" descricao="Casa de Oração do Senhor Jesus Cristo: planeje sua visita, veja a programação e encontre uma congregação. Palavra, louvor e oração para você e sua família.">
+  <section class="heroi" aria-labelledby="titulo">
+    <div class="heroi-foto"><FotoPorta /></div>
+    <div class="heroi-texto">
+      <h1 id="titulo">Esta casa está de <em>portas abertas</em></h1>
+      <p class="verso">“{igreja.versiculo}” <span>{igreja.referencia}</span></p>
+      <p class="acoes">
+        <a class="botao" href="#visita">Planejar minha visita</a>
+        <a class="botao botao-contorno" href={caminho('/congregacoes/')}>Encontrar uma congregação</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="boas-vindas" aria-label="Boas-vindas">
+    <h2 class="grande">Um lugar de Palavra, louvor e oração para você e sua família.</h2>
+    <p class="menor">Somos a Casa de Oração do Senhor Jesus Cristo. Se for a sua primeira vez, venha com calma: você é muito bem-vindo.</p>
+  </section>
+
+  <section class="visita" id="visita" aria-labelledby="t-visita">
+    <div class="visita-foto">
+      <Picture {...foto} src={salao} sizes="(max-width: 960px) 180vw, 100vw" loading="lazy" alt="Salão claro, com cadeiras de madeira, um púlpito simples e pessoas chegando" />
+    </div>
+    <div class="visita-texto">
+      <h2 id="t-visita">Planeje sua <em>visita</em></h2>
+      <dl>
+        <div><dt>Venha como você está</dt><dd>Sozinho ou com a família. Há um lugar para você.</dd></div>
+        <div><dt>O que esperar</dt><dd>Um tempo de Palavra, louvor e oração, com gente que vai gostar de receber você.</dd></div>
+        <div><dt>Quanto tempo dura</dt><dd>Varia de um encontro para outro. Se tiver dúvida, pergunte antes pelo Instagram.</dd></div>
+        <div><dt>Onde fica</dt><dd>A sede é em Alvorada, no Rio Grande do Sul. O endereço será publicado em breve.</dd></div>
+        <div><dt>Quando ir</dt><dd><a href="#programacao">Veja a programação da semana</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="programacao" id="programacao" aria-labelledby="t-prog">
+    <div class="intro">
+      <h2 id="t-prog">A semana na <em>Casa</em></h2>
+      <p>Horários de Brasília.</p>
+      <p class="exemplo">Horários de exemplo. Os oficiais ainda serão confirmados pela igreja.</p>
+    </div>
+    <Semana />
+  </section>
+
+  <section class="congregacoes" aria-labelledby="t-cong">
+    <div class="cong-foto">
+      <Picture {...foto} src={comunidade} sizes="(max-width: 860px) 190vw, 100vw" loading="lazy" alt="Famílias vistas de costas caminhando pela rua até uma casa de oração iluminada, ao entardecer" />
+      <div class="cong-titulo">
+        <h2 id="t-cong">Uma casa perto de você</h2>
+        <p>Estamos em várias cidades. Escolha a sua.</p>
+      </div>
+    </div>
+    <div class="cong-lista">
+      <ul>
+        {cidades.map((c) => (
+          <li><span class="cidade">{c.nome}</span><span class="nota">{c.nota ?? c.uf}</span></li>
+        ))}
+      </ul>
+      <p class="rodape-lista">Endereços em breve. <a class="botao" href={caminho('/congregacoes/')}>Ver as congregações</a></p>
+    </div>
+  </section>
+
+  <section class="noite radio" aria-labelledby="t-radio">
+    <div class="noite-foto">
+      <Picture {...foto} src={radio} sizes="(max-width: 860px) 190vw, 100vw" loading="lazy" alt="Microfone de estúdio e fones de ouvido sobre uma mesa de madeira, com luz alaranjada" />
+    </div>
+    <div class="noite-texto">
+      <h2 id="t-radio">Em breve <em>no ar</em></h2>
+      <p>A rádio da Casa está sendo preparada para levar a Palavra até onde você estiver.</p>
       <RadioPlayer />
     </div>
-    <div class="hero-arte"><Porta class="hero-porta" /></div>
+  </section>
+
+  <section class="noite oracao" aria-labelledby="t-oracao">
+    <div class="noite-foto">
+      <Picture {...foto} src={lamparina} sizes="(max-width: 860px) 190vw, 100vw" loading="lazy" alt="Lamparina acesa ao lado de um livro aberto e de um par de óculos, à noite" />
+    </div>
+    <div class="noite-texto">
+      <h2 id="t-oracao">Precisa de <em>oração?</em></h2>
+      <p>Você não precisa carregar tudo sozinho. Mande o seu pedido por mensagem no nosso Instagram.</p>
+      <a class="botao botao-luz" href={igreja.instagram} {...fora}>Pedir oração pelo Instagram<span class="visualmente-oculto"> (abre em outra aba)</span></a>
     </div>
   </section>
 
-  <section class="secao agenda" aria-labelledby="hoje">
-    <div>
-      <p class="etiqueta">Programação</p>
-      <h2 id="hoje">Hoje na <em>rádio</em></h2>
-      <p class="mais"><a href={caminho('/programacao/')}>Ver a semana completa</a> <span>· horários de Brasília</span></p>
-    </div>
-    <ProgramacaoHoje />
-  </section>
-
-  <section class="secao secao-alt chamada" aria-labelledby="cong">
-    <div>
-      <p class="etiqueta">Congregações</p>
-      <h2 id="cong">Encontre a Casa <em>perto de você</em></h2>
-      <p class="apoio">Veja as congregações por cidade.</p>
-      <a class="botao" href={caminho('/congregacoes/')}>Ver congregações</a>
-    </div>
-  </section>
-
-  <section class="secao insta" aria-labelledby="redes">
-    <p class="etiqueta">Siga a Casa</p>
-    <h2 id="redes">Caminhe <em>conosco</em></h2>
-    <p class="apoio">Acompanhe as mensagens e novidades no Instagram.</p>
-    <a class="botao-insta" href={igreja.instagram} target="_blank" rel="noopener noreferrer" aria-label="Siga no Instagram (abre em nova aba)">
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" /></svg>
-      Siga no Instagram
-    </a>
+  <section class="redes" aria-labelledby="t-redes">
+    <h2 id="t-redes">Caminhe <em>conosco</em></h2>
+    <p>Mensagens e novidades da Casa, no Instagram.</p>
+    <a class="arroba" href={igreja.instagram} {...fora}>@casadeoracaodosenhorjesuscrist<span class="visualmente-oculto"> (abre em outra aba)</span></a>
   </section>
 </Base>
 
 <style>
-  .hero { color: var(--cor-marca-texto); padding: clamp(40px, 6vw, 80px) var(--margem); }
-  .hero-grade {
-    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; align-items: center;
-    max-width: 1200px; margin: 0 auto;
-  }
-  .hero-arte { justify-self: center; width: min(360px, 100%); }
-  .hero-arte :global(.hero-porta) { display: block; width: 100%; height: auto; }
-  .dentro { max-width: 680px; width: 100%; }
-  .dentro > :global(*) { animation: surgir .7s cubic-bezier(.2, .7, .2, 1) both; }
-  .dentro > :global(:nth-child(2)) { animation-delay: .06s; }
-  .dentro > :global(:nth-child(3)) { animation-delay: .12s; }
-  .dentro > :global(:nth-child(4)) { animation-delay: .18s; }
-  .dentro > :global(:nth-child(5)) { animation-delay: .24s; }
-  @keyframes surgir { from { opacity: 0; transform: translateY(14px); } }
-  .tag {
-    display: inline-block; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-marca-destaque);
-    border: 1px solid currentColor; padding: 5px 14px; border-radius: var(--raio-pill); margin-bottom: 20px;
-  }
-  h1 { font-size: clamp(40px, 5.4vw, 70px); }
-  h1 em { display: block; color: var(--cor-marca-destaque); }
-  .verso { margin: 24px 0 8px; padding-left: 18px; border-left: 3px solid var(--cor-marca-destaque); }
-  .verso p { font-family: var(--fonte-titulo); font-style: italic; font-weight: 500; font-size: 22px; line-height: 1.35; }
-  figcaption { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--cor-marca-destaque); margin-top: 4px; }
-  .lema { color: var(--cor-marca-suave); margin: 14px 0 26px; }
+  .visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h2 { font-size: clamp(42px, 5.6vw, 80px); letter-spacing: -.035em; margin: 0; }
 
-  .agenda { display: grid; grid-template-columns: minmax(280px, 1fr) 1.8fr; gap: 28px 56px; align-items: center; }
-  .agenda h2 { margin-bottom: 14px; }
-  .mais { font-weight: 500; }
-  .mais span { color: var(--cor-texto-suave); font-weight: 400; font-size: 14px; }
-  .apoio { color: var(--cor-texto-suave); margin: -12px 0 24px; }
+  /* capa */
+  .heroi { position: relative; isolation: isolate; display: flex; align-items: center; min-height: max(640px, 100svh); overflow: hidden; }
+  .heroi-foto { position: absolute; inset: 0; z-index: -1; }
+  .heroi-foto :global(picture), .heroi-foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .heroi-foto :global(img) { object-position: 72% 60%; animation: assentar 1.4s var(--ease-out) both; }
+  .heroi-foto::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, color-mix(in srgb, var(--cor-fundo) 80%, transparent), transparent 20%),
+      linear-gradient(90deg,
+        color-mix(in srgb, var(--cor-fundo) 94%, transparent) 0%,
+        color-mix(in srgb, var(--cor-fundo) 86%, transparent) 32%,
+        color-mix(in srgb, var(--cor-fundo) 45%, transparent) 46%,
+        transparent 60%);
+  }
+  .heroi-texto { width: 100%; padding: 120px var(--margem) 64px; }
+  .heroi-texto > * { animation: surgir .6s var(--ease-out) both; }
+  .heroi-texto > :nth-child(2) { animation-delay: .08s; }
+  .heroi-texto > :nth-child(3) { animation-delay: .16s; }
+  .heroi h1 { font-size: clamp(44px, 6.3vw, 96px); letter-spacing: -.04em; line-height: 1.02; max-width: 9.6em; color: var(--cor-titulo); }
+  h1 em { display: block; font-weight: inherit; }
+  .verso { margin-top: 28px; max-width: 30ch; font-size: clamp(19px, 1.8vw, 23px); line-height: 1.45; color: var(--cor-texto); }
+  .verso span { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--cor-link); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .acoes .botao { min-height: 56px; padding-inline: 28px; }
+  .acoes .botao-contorno { border-color: var(--cor-link); background: color-mix(in srgb, var(--cor-fundo) 70%, transparent); }
+  @keyframes surgir { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes assentar { from { transform: scale(1.06); } }
 
-  .chamada, .insta { text-align: center; }
-  .botao-insta {
-    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 26px; border-radius: var(--raio-botao);
-    background: linear-gradient(45deg, #a94e0d, #b81f33, #96136b); color: #fff; text-decoration: none; font-weight: 600;
+  /* boas-vindas */
+  .boas-vindas { padding: clamp(96px, 13vw, 200px) var(--margem); }
+  h2.grande { font-size: clamp(34px, 5vw, 72px); line-height: 1.12; letter-spacing: -.035em; color: var(--cor-titulo); max-width: 19em; text-wrap: balance; }
+  .menor { margin-top: 32px; max-width: 48ch; font-size: clamp(17px, 1.6vw, 21px); color: var(--cor-texto-suave); }
+
+  /* visita */
+  .visita { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--cor-fundo-alt); }
+  .visita-foto { position: relative; min-height: 560px; }
+  .visita-foto :global(picture), .visita-foto :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .visita-texto { padding: clamp(64px, 8vw, 128px) var(--margem) clamp(64px, 8vw, 128px) clamp(32px, 5vw, 80px); }
+  dl { margin-top: 40px; }
+  dl > div { padding: 24px 0; border-top: 1px solid var(--cor-borda); }
+  dt { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: clamp(21px, 2vw, 27px); letter-spacing: -.02em; color: var(--cor-titulo); }
+  dd { margin-top: 8px; max-width: 46ch; font-size: 17px; }
+  dd a { display: inline-block; min-height: 44px; padding-top: 8px; font-weight: 600; }
+
+  /* programação */
+  .programacao { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 48px 64px; align-items: start; padding: clamp(80px, 10vw, 160px) var(--margem); }
+  .intro { position: sticky; top: 32px; }
+  .intro p { margin-top: 20px; color: var(--cor-texto-suave); max-width: 30ch; }
+  .intro .exemplo { margin-top: 12px; padding: 12px 16px; border-radius: var(--raio-botao); background: var(--alerta-fundo); color: var(--alerta-texto); font-size: 15px; font-weight: 500; }
+
+  /* congregações */
+  .cong-foto { position: relative; isolation: isolate; display: flex; align-items: flex-start; min-height: max(600px, 100svh); background: #11100f; }
+  .cong-foto :global(picture), .cong-foto :global(img) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .cong-foto :global(img) { object-position: 55% 60%; }
+  .cong-foto::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(12, 8, 6, .9) 0%, rgba(12, 8, 6, .72) 24%, rgba(12, 8, 6, 0) 50%); }
+  .cong-titulo { width: 100%; padding: clamp(56px, 7vw, 112px) var(--margem) 24px; color: #fff; text-align: center; }
+  .cong-titulo h2 { color: #fff; }
+  .cong-titulo p { margin-top: 12px; font-size: clamp(17px, 1.6vw, 21px); }
+  .cong-lista { padding: clamp(56px, 7vw, 104px) var(--margem); }
+  .cong-lista ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 6vw, 112px); }
+  .cong-lista li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 22px 0; border-bottom: 1px solid var(--cor-borda); }
+  .cidade { font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: clamp(28px, 3.6vw, 52px); line-height: 1.15; letter-spacing: -.03em; color: var(--cor-titulo); }
+  .nota { font-size: 15px; font-weight: 600; color: var(--cor-link); }
+  .rodape-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 40px; color: var(--cor-texto-suave); }
+
+  /* seções noturnas: escuras nos dois modos */
+  .noite { position: relative; isolation: isolate; display: flex; align-items: center; min-height: max(560px, 92svh); background: #0e0b09; color: #f4efe6; --cor-titulo: #fbf7ef; --cor-acento: var(--cor-marca-destaque); }
+  .noite h2 em { color: var(--cor-marca-destaque); }
+  .noite :focus-visible { outline-color: var(--cor-marca-destaque); }
+  .noite-foto { position: absolute; inset: 0; z-index: -1; }
+  .noite-foto :global(picture), .noite-foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .noite-foto::after { content: ''; position: absolute; inset: 0; }
+  .radio .noite-foto :global(img) { object-position: 0 50%; }
+  .radio .noite-foto::after { background: linear-gradient(270deg, rgba(14, 11, 9, .9) 0%, rgba(14, 11, 9, .7) 40%, transparent 64%); }
+  .radio { justify-content: flex-end; }
+  .oracao .noite-foto :global(img) { object-position: 80% 50%; }
+  .oracao .noite-foto::after { background: linear-gradient(90deg, rgba(10, 6, 4, .88) 0%, rgba(10, 6, 4, .6) 38%, transparent 62%); }
+  .noite-texto { width: min(100%, 46%); padding: 80px var(--margem); display: flex; flex-direction: column; align-items: flex-start; gap: 28px; }
+  .radio .noite-texto { padding-left: 24px; }
+  .noite-texto > p { max-width: 38ch; font-size: clamp(17px, 1.6vw, 21px); color: #ddd5c9; }
+  .noite-texto :global(.player) { width: 100%; }
+  .botao-luz { min-height: 56px; background: var(--cor-marca-destaque); border-color: var(--cor-marca-destaque); color: #1d1007; text-align: center; }
+  @media (hover: hover) and (pointer: fine) { .botao-luz:hover:not(:disabled) { background: var(--cor-marca-destaque); filter: brightness(1.08); } }
+
+  /* instagram */
+  .redes { padding: clamp(96px, 12vw, 184px) var(--margem); text-align: center; }
+  .redes p { margin: 20px auto 40px; font-size: clamp(17px, 1.6vw, 21px); color: var(--cor-texto-suave); }
+  .arroba { display: inline-block; max-width: 100%; padding-block: 8px; overflow-wrap: anywhere; font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: clamp(19px, 3.6vw, 52px); letter-spacing: -.03em; line-height: 1.35; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+
+  @media (min-width: 861px) and (max-width: 1100px) {
+    .heroi h1 { max-width: 7.4em; }
+    .noite-texto { width: 56%; }
   }
-  .botao-insta svg { width: 20px; height: 20px; }
-  @media (max-width: 900px) {
-    .agenda, .hero-grade { grid-template-columns: 1fr; }
-    .hero-arte { display: none; }
+  @media (max-width: 960px) {
+    .visita, .programacao { grid-template-columns: minmax(0, 1fr); }
+    .visita-foto { min-height: 0; aspect-ratio: 4 / 3; }
+    .visita-texto { padding-inline: var(--margem); }
+    .intro { position: static; }
   }
+  @media (max-width: 860px) {
+    .heroi { flex-direction: column; align-items: stretch; min-height: 100svh; }
+    .heroi-foto { position: relative; inset: auto; z-index: 0; flex: 1 0 300px; min-height: 300px; overflow: hidden; }
+    .heroi-foto :global(picture) { position: absolute; inset: 0; }
+    .heroi-foto :global(img) { object-position: 92% 50%; }
+    .heroi-foto::after {
+      background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--cor-fundo) 90%, transparent) 0, color-mix(in srgb, var(--cor-fundo) 60%, transparent) 72px, transparent 132px),
+        linear-gradient(to top, var(--cor-fundo), transparent 22%);
+    }
+    .heroi-texto { position: relative; margin-top: -20px; padding: 0 20px 28px; }
+    .heroi h1 { font-size: clamp(40px, 11.4vw, 72px); }
+    .verso { margin-top: 14px; font-size: 17px; }
+    .acoes { margin-top: 22px; flex-direction: column; gap: 10px; }
+    .acoes .botao { width: 100%; min-height: 52px; }
+    .cong-lista ul { grid-template-columns: minmax(0, 1fr); }
+    .noite { flex-direction: column; align-items: stretch; min-height: 0; }
+    .noite-foto { position: relative; aspect-ratio: 1 / 1; max-height: 70svh; width: 100%; }
+    .noite-foto :global(picture) { position: absolute; inset: 0; }
+    .radio .noite-foto::after, .oracao .noite-foto::after { background: linear-gradient(to top, #0e0b09, transparent 42%); }
+    .noite-texto, .radio .noite-texto { width: 100%; margin-top: -32px; position: relative; padding: 0 var(--margem) 80px; }
+    .oracao .noite-foto :global(img) { object-position: 78% 50%; }
+    .botao-luz { width: 100%; }
+    .rodape-lista .botao { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .heroi-texto > *, .heroi-foto :global(img) { animation: none; } }
 </style>

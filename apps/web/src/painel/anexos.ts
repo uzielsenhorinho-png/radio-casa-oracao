@@ -20,8 +20,8 @@ function conferir(f: File) {
   const ext = f.name.split('.').pop()?.toLowerCase() ?? '';
   // Alguns aparelhos não informam o tipo (comum em HEIC): vale a extensão.
   const mime = Object.values(TIPOS).includes(f.type) ? f.type : TIPOS[ext];
-  if (!mime) throw new ErroAmigavel(`"${f.name}" não pode ser enviado. Use PDF ou foto (JPG, PNG, WEBP ou HEIC).`);
-  if (f.size > LIMITE) throw new ErroAmigavel(`"${f.name}" tem ${tamanho(f.size)}. O limite é 20 MB por arquivo.`);
+  if (!mime) throw new ErroAmigavel(`"${f.name}" não pode ser enviado. Envie uma foto (JPG, PNG, HEIC ou WEBP) ou um PDF.`);
+  if (f.size > LIMITE) throw new ErroAmigavel(`"${f.name}" tem ${tamanho(f.size)}. Cada arquivo pode ter até 20 MB.`);
   if (!f.size) throw new ErroAmigavel(`"${f.name}" está vazio.`);
   return { mime, ext: Object.keys(TIPOS).find((e) => TIPOS[e] === mime)! };
 }
@@ -37,13 +37,13 @@ async function subir(caminho: string, arquivo: File, mime: string, andamento: (f
     x.setRequestHeader('apikey', projeto.chave!);
     x.setRequestHeader('content-type', mime);
     x.upload.onprogress = (e) => { if (e.lengthComputable) andamento(e.loaded / e.total); };
-    x.onerror = () => falha(new ErroAmigavel('A conexão caiu durante o envio. Confira a internet e tente de novo.'));
+    x.onerror = () => falha(new ErroAmigavel('A internet caiu durante o envio. Confira a conexão e tente de novo.'));
     x.onload = () => {
       if (x.status < 300) return ok();
       // O Storage às vezes responde 400 e põe o código verdadeiro no corpo.
       if (/"(403|401)"|row-level security/i.test(x.responseText) || x.status === 403) return falha(semPermissao());
-      if (x.status === 413 || /"413"|too large|exceeded/i.test(x.responseText)) return falha(new ErroAmigavel('Arquivo grande demais. O limite é 20 MB.'));
-      falha(new ErroAmigavel('Não foi possível enviar o arquivo. Tente novamente.'));
+      if (x.status === 413 || /"413"|too large|exceeded/i.test(x.responseText)) return falha(new ErroAmigavel('O arquivo é grande demais. Cada um pode ter até 20 MB.'));
+      falha(new ErroAmigavel('Não foi possível enviar o arquivo. Tente de novo.'));
     };
     x.send(arquivo);
   });
@@ -60,7 +60,7 @@ async function apagarDoStorage(pasta: string, caminhos: string[]) {
   const apagados = dados(await balde().remove(caminhos));
   if (apagados.length >= caminhos.length) return;
   const restam = new Set(await naPasta(pasta));
-  if (caminhos.some((c) => restam.has(c))) throw new ErroAmigavel('Não foi possível apagar os arquivos. Nada mais foi removido; tente de novo.');
+  if (caminhos.some((c) => restam.has(c))) throw new ErroAmigavel('Não foi possível apagar os arquivos. Nada mais foi apagado; tente de novo.');
 }
 
 /** Antes de apagar a ata: tira do Storage tudo o que é dela, inclusive sobras de envios incompletos. */
@@ -90,7 +90,7 @@ export function secaoAnexos(ataId: string, pasta: string, podeMudar: boolean) {
       const r = await balde().createSignedUrls(fotos, VALIDADE);
       for (const m of r.data ?? []) if (m.signedUrl && m.path) miniaturas.set(m.path, m.signedUrl);
     }
-    if (!arquivos.length) return lista.replaceChildren(h('li', { class: 'anexos-vazio' }, podeMudar ? 'Nenhum arquivo ainda. Fotografe a ata assinada ou envie o PDF.' : 'Nenhum arquivo anexado.'));
+    if (!arquivos.length) return lista.replaceChildren(h('li', { class: 'anexos-vazio' }, podeMudar ? 'Nenhum arquivo ainda. Tire uma foto da ata assinada ou envie o PDF.' : 'Nenhum arquivo foi enviado.'));
     lista.replaceChildren(...arquivos.map((a) => {
       const tipo = a.nome_original.split('.').pop()?.slice(0, 4).toUpperCase() || 'ARQ';
       const url = miniaturas.get(a.caminho_storage);
@@ -115,12 +115,12 @@ export function secaoAnexos(ataId: string, pasta: string, podeMudar: boolean) {
             h('a', { href: await link(a.caminho_storage, a.nome_original), download: a.nome_original }).click();
             await listar();
           }, { descricao: `Baixar ${a.nome_original}` }),
-          podeMudar && acao('Remover', async () => {
+          podeMudar && acao('Apagar', async () => {
             await apagarDoStorage(pasta, [a.caminho_storage]);
             alterou(await supabase().from('ata_arquivos').delete().eq('id', a.id).select('id'));
             await listar();
-            avisar('Arquivo removido.');
-          }, { classe: 'mini perigo', descricao: `Remover ${a.nome_original}`, confirmar: `Remover "${a.nome_original}"? O arquivo será apagado e não dá para desfazer.` })));
+            avisar('Arquivo apagado.');
+          }, { classe: 'mini perigo', descricao: `Apagar ${a.nome_original}`, confirmar: `Apagar o arquivo "${a.nome_original}"? Não é possível desfazer.` })));
     }));
   }
 
@@ -169,10 +169,10 @@ export function secaoAnexos(ataId: string, pasta: string, podeMudar: boolean) {
     camera.addEventListener('change', () => void enviar(camera));
 
     secao.append(
-      h('div', { class: 'enviar' }, ...botoes, h('p', { class: 'dica' }, 'PDF, JPG, PNG, WEBP ou HEIC, até 20 MB cada.'), escolher, camera),
+      h('div', { class: 'enviar' }, ...botoes, h('p', { class: 'dica' }, 'Foto (JPG, PNG, HEIC, WEBP) ou PDF, até 20 MB cada.'), escolher, camera),
       andamento, erros);
   } else {
-    secao.append(h('p', {}, selo('Somente leitura', 'neutro')));
+    secao.append(h('p', {}, selo('Só para leitura', 'neutro')));
   }
   secao.append(lista);
   return { secao, listar };

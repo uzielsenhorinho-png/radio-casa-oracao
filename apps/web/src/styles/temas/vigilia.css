@@ -3,30 +3,41 @@
 :root[data-tema='vigilia'],
 :root[data-tema='claridade'][data-modo='escuro'] {
   color-scheme: dark;
-  --cor-fundo: #0e0f12;
-  --cor-fundo-alt: #16181d;
-  --cor-superficie: #1d2026;
-  --cor-texto: #eeece6;
-  --cor-texto-suave: #aeb0b8;
-  --cor-titulo: #f7f4ec;
-  --cor-acento: #ff8a3d;
-  --cor-link: #ffa266;
-  --cor-borda: #30343d;
-  --cor-campo-borda: #7b808c;
-  --cor-marca: #0e0f12;
-  --cor-marca-2: #1d2026;
-  --cor-marca-texto: #f7f4ec;
-  --cor-marca-suave: #b9bbc3;
-  --cor-marca-destaque: #ff8a3d;
-  --cor-botao: #ff8a3d;
-  --cor-botao-hover: #ffa266;
-  --cor-botao-texto: #17100b;
-  --porta-arco: #23262e;
-  --porta-pedra: #3a3f4a;
-  --porta-folha: #3a3f4a;
-  --porta-folha-2: #2a2e37;
-  --porta-luz: #ff8a3d;
-  --porta-macaneta: #f7f4ec;
+  --cor-fundo: #11100f;
+  --cor-fundo-alt: #191716;
+  --cor-superficie: #211e1c;
+  --cor-superficie-hover: #2c2825;
+  --cor-texto: #eee9e0;
+  --cor-texto-suave: #b8b0a5;
+  --cor-titulo: #f9f4e9;
+  --cor-acento: #ff944d;
+  --cor-link: #ffad75;
+  --cor-borda: #39332f;
+  --cor-campo-borda: #8b8278;
+  --cor-marca: #11100f;
+  --cor-marca-2: #211e1c;
+  --cor-marca-texto: #f9f4e9;
+  --cor-marca-suave: #c4bcb1;
+  --cor-marca-destaque: #ff944d;
+  --cor-destaque-suave: #35251a;
+  --cor-botao: #ff944d;
+  --cor-botao-hover: #ffad75;
+  --cor-botao-texto: #1d1007;
+  --cor-desab-fundo: #2f2b28;
+  --cor-desab-texto: #a49c92;
+  --ok-fundo: #172b1f;
+  --ok-texto: #95dcae;
+  --erro-fundo: #3b1c18;
+  --erro-texto: #ffb4a6;
+  --alerta-fundo: #352815;
+  --alerta-texto: #f6d58c;
+  --alerta-borda: #9c7630;
+  --porta-arco: #2a2522;
+  --porta-pedra: #46403a;
+  --porta-folha: #46403a;
+  --porta-folha-2: #312c28;
+  --porta-luz: #ff944d;
+  --porta-macaneta: #f9f4e9;
 }
 
 /* Fontes e formatos: só do tema Vigília. */
@@ -44,25 +55,7 @@
 :root[data-tema='vigilia'] h1 em,
 :root[data-tema='vigilia'] h2 em { font-style: normal; font-weight: 800; }
 :root[data-tema='vigilia'] h1 { font-size: clamp(42px, 6.4vw, 88px); }
-:root[data-tema='vigilia'] .verso p { font-style: normal; font-weight: 600; }
-:root[data-tema='vigilia'] .topo { border-bottom: 1px solid var(--cor-borda); }
-:root[data-tema='vigilia'] .topo .selo { border-radius: 4px; }
 :root[data-tema='vigilia'] .rodape { border-top: 4px solid var(--cor-acento); }
 
-/* capa: tipografia grande, faixa de brasa, sem ilustração */
-:root[data-tema='vigilia'] .hero {
-  border-bottom: 4px solid var(--cor-acento);
-  background: radial-gradient(ellipse at 85% 100%, rgba(255, 138, 61, .28), transparent 55%), var(--cor-marca);
-}
-:root[data-tema='vigilia'] .hero-grade { grid-template-columns: 1fr; }
-:root[data-tema='vigilia'] .hero-arte { display: none; }
-:root[data-tema='vigilia'] .dentro { max-width: 1100px; }
-:root[data-tema='vigilia'] .tag { border-radius: 2px; background: var(--cor-acento); color: var(--cor-botao-texto); border: 0; font-weight: 600; }
-:root[data-tema='vigilia'] .player { border-radius: 6px; }
-:root[data-tema='vigilia'] .player .tocar { border-radius: 4px; }
-:root[data-tema='vigilia'] li.proximo { background: var(--cor-acento); border-color: var(--cor-acento); }
-:root[data-tema='vigilia'] li.proximo time,
-:root[data-tema='vigilia'] li.proximo h3 { color: var(--cor-botao-texto); }
-:root[data-tema='vigilia'] li.proximo .selo { background: var(--cor-botao-texto); color: var(--cor-fundo-alt); filter: none; }
-:root[data-tema='vigilia'] .caixa-porta { background: #16181d; }
+:root[data-tema='vigilia'] .caixa-porta { background: var(--cor-fundo-alt); }
 :root[data-tema='vigilia'] .caixa-form h1 { font-size: 28px; }

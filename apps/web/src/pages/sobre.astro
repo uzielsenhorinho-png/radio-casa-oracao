@@ -2,17 +2,19 @@
 import { caminho } from '../lib/caminho';
 import Base from '../layouts/Base.astro';
 import CabecaPagina from '../components/CabecaPagina.astro';
+import FotoPorta from '../components/FotoPorta.astro';
 import { igreja } from '../data/igreja';
 ---
-<Base titulo="Sobre" descricao="Conheça a missão da Casa de Oração do Senhor Jesus Cristo e da sua rádio.">
-  <CabecaPagina etiqueta="Nossa missão" titulo="Levando a Palavra" destaque="além dos muros">
+<Base capa="foto" titulo="Sobre" descricao="Conheça a missão da Casa de Oração do Senhor Jesus Cristo e da sua rádio.">
+  <CabecaPagina foco="80% 50%" titulo="Levando a Palavra" destaque="além dos muros">
+    <Fragment slot="foto"><FotoPorta /></Fragment>
     {igreja.nome}
   </CabecaPagina>
-  <div class="secao sobre">
+  <div class="sobre">
     <div class="texto">
-      <p class="abre">A Rádio da {igreja.nome} nasceu do desejo de alcançar cada lar com a mensagem do Evangelho.</p>
-      <p>Palavra, louvor e oração, diretamente da Casa de Oração para onde você estiver.</p>
-      <p><a href={caminho('/programacao/')}>Conheça a programação</a></p>
+      <h2 class="abre">Na Rádio da {igreja.nome}, o nosso desejo é alcançar cada lar com a mensagem do Evangelho.</h2>
+      <p class="corpo">Palavra, louvor e oração, da Casa de Oração até onde você estiver.</p>
+      <p><a class="botao" href={caminho('/programacao/')}>Ver a programação da semana</a></p>
     </div>
     <figure>
       <blockquote><p>“Porque a minha casa será chamada casa de oração para todos os povos”</p></blockquote>
@@ -22,14 +24,10 @@ import { igreja } from '../data/igreja';
 </Base>
 
 <style>
-  .sobre { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: calc(1040px + var(--margem) * 2); margin: 0 auto; }
-  .texto { display: grid; gap: 18px; }
-  .abre { font-family: var(--fonte-titulo); font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-titulo); }
-  figure {
-    background: var(--cor-fundo-alt); border-radius: 999px 999px var(--raio) var(--raio);
-    padding: 128px 40px 56px; text-align: center; outline: 1px solid var(--cor-acento); outline-offset: 8px;
-  }
-  blockquote p { font-family: var(--fonte-titulo); font-style: italic; font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--cor-titulo); }
-  figcaption { margin-top: 16px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--cor-link); font-weight: 600; }
-  @media (max-width: 760px) { .sobre { grid-template-columns: 1fr; } }
+  .texto { display: grid; gap: 28px; justify-items: start; padding: clamp(72px, 10vw, 152px) var(--margem); }
+  .abre { margin: 0; font-size: clamp(30px, 4.2vw, 60px); line-height: 1.16; letter-spacing: -.035em; color: var(--cor-titulo); max-width: 20em; text-wrap: balance; }
+  .corpo { font-size: clamp(17px, 1.6vw, 21px); color: var(--cor-texto-suave); max-width: 46ch; }
+  figure { background: var(--cor-fundo-alt); padding: clamp(80px, 11vw, 168px) var(--margem); text-align: center; }
+  blockquote p { margin: 0 auto; max-width: 18em; font-family: var(--fonte-titulo); font-weight: var(--peso-titulo); font-size: clamp(30px, 4.6vw, 66px); line-height: 1.3; letter-spacing: -.035em; color: var(--cor-titulo); text-wrap: balance; }
+  figcaption { margin-top: 28px; font-weight: 600; color: var(--cor-link); }
 </style>

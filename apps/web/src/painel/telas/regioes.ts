@@ -37,21 +37,21 @@ export const regioes: Desenhar = async ({ alvo, topo, recarregar }) => {
     const candidatos = pessoas.filter((p) => p.ativo && pastores.has(p.id) && !atuais.has(p.id));
     abrirJanela({
       titulo: `Pastor da região ${r.nome}`,
-      botao: 'Definir',
+      botao: 'Salvar',
       campos: [
         campo('Pastor', h('select', { name: 'perfil_id', required: true },
           opcoes([{ valor: '', rotulo: candidatos.length ? 'Escolha…' : 'Nenhum pastor disponível' }, ...candidatos.map((p) => ({ valor: p.id, rotulo: p.nome }))])),
-          'Aparecem as pessoas que já têm a função de pastor em alguma congregação.'),
+          'A lista mostra quem já é pastor em alguma congregação.'),
       ],
       async enviar(f) {
         dados(await sb.from('vinculos_regiao').insert({ regiao_id: r.id, perfil_id: texto(f, 'perfil_id') }));
-        await recarregar('Pastor de região definido.');
+        await recarregar('Pastor da região salvo.');
       },
     });
   };
 
   topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, 'Nova região'));
-  if (!lista.length) return alvo.replaceChildren(vazio('Nenhuma região', 'Crie uma região para agrupar congregações sob um pastor responsável.'));
+  if (!lista.length) return alvo.replaceChildren(vazio('Nenhuma região', 'Crie uma região para reunir congregações aos cuidados de um pastor.'));
 
   alvo.replaceChildren(h('ul', { class: 'grade' }, lista.map((r) => {
     const daRegiao = congs.filter((c) => c.regiao_id === r.id);
@@ -62,18 +62,18 @@ export const regioes: Desenhar = async ({ alvo, topo, recarregar }) => {
       h('h3', {}, 'Pastor responsável'),
       donos.length
         ? h('ul', { class: 'linhas' }, donos.map((v) => {
-            const quem = nome.get(v.perfil_id) ?? 'Pessoa sem nome';
+            const quem = nome.get(v.perfil_id) ?? 'Pessoa sem nome cadastrado';
             return h('li', {}, h('span', {}, quem),
               acao('Remover', async () => {
                 alterou(await sb.from('vinculos_regiao').delete().eq('regiao_id', r.id).eq('perfil_id', v.perfil_id).select('perfil_id'));
                 await recarregar('Responsável removido.');
               }, { confirmar: `Remover ${quem} da região ${r.nome}?`, descricao: `Remover ${quem}` }));
           }))
-        : h('p', { class: 'suave' }, 'Ainda não definido.'),
+        : h('p', { class: 'suave' }, 'Ainda não escolhido.'),
       h('h3', {}, 'Congregações'),
       h('p', { class: 'suave' }, daRegiao.length ? daRegiao.map((c) => c.nome).join(', ') : 'Nenhuma. A região é escolhida no cadastro da congregação.'),
       h('div', { class: 'acoes' },
-        h('button', { type: 'button', class: 'mini', onclick: () => definirPastor(r) }, 'Definir pastor'),
+        h('button', { type: 'button', class: 'mini', onclick: () => definirPastor(r) }, 'Escolher pastor'),
         h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${r.nome}`, onclick: () => editar(r) }, 'Editar')));
   })));
 };

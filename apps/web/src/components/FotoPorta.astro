@@ -1,0 +1,12 @@
+---
+/** A porta da Casa: de manhã no modo claro, ao anoitecer no noturno. */
+import { Picture } from 'astro:assets';
+import dia from '../assets/porta-dia.png';
+import noite from '../assets/porta-noite.png';
+import { foto } from '../lib/foto';
+
+// Lazy: o navegador só baixa a foto que o modo atual mostra (a outra fica escondida).
+const comum = { ...foto, sizes: '(max-width: 860px) 230vw, 100vw', loading: 'lazy', fetchpriority: 'high' } as const;
+---
+<Picture {...comum} src={dia} alt="Porta azul aberta de uma casa de oração, numa manhã clara, com bancos de madeira lá dentro" pictureAttributes={{ class: 'so-claro' }} />
+<Picture {...comum} src={noite} alt="Porta de madeira entreaberta ao anoitecer, com luz dourada vindo de dentro" pictureAttributes={{ class: 'so-noite' }} />

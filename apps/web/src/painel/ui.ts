@@ -30,6 +30,7 @@ export function abrirJanela({ titulo, campos, botao, enviar }: Janela) {
     evento.preventDefault();
     const preenchido = new FormData(form);
     grupo.disabled = salvar.disabled = true;
+    salvar.setAttribute('aria-busy', 'true');
     retorno.textContent = '';
     try {
       await enviar(preenchido);
@@ -37,6 +38,7 @@ export function abrirJanela({ titulo, campos, botao, enviar }: Janela) {
     } catch (erro) {
       retorno.textContent = mensagem(erro);
       grupo.disabled = salvar.disabled = false;
+      salvar.removeAttribute('aria-busy');
     }
   });
   janela.append(form);
@@ -56,12 +58,15 @@ export function acao(rotulo: string, fazer: () => Promise<void>, opcoes: { class
   botao.addEventListener('click', async () => {
     if (opcoes.confirmar && !window.confirm(opcoes.confirmar)) return;
     botao.disabled = true;
+    botao.setAttribute('aria-busy', 'true');
     avisar('');
     try {
       await fazer();
     } catch (erro) {
       avisar(mensagem(erro), true);
       botao.disabled = false;
+    } finally {
+      botao.removeAttribute('aria-busy');
     }
   });
   return botao;

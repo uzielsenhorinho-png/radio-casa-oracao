@@ -24,7 +24,7 @@ export const cultos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
   const editar = (c?: Culto) => {
     const dia = campo('Dia da semana', h('select', { name: 'dia_semana', value: String(c?.dia_semana ?? 0) }, opcoes(DIAS.map((d, i) => ({ valor: String(i), rotulo: d })))));
     const quando = campo('Data', h('input', { name: 'data', type: 'date', value: c?.data ?? '' }));
-    const tipo = h('select', { name: 'tipo', value: c?.data ? 'data' : 'semanal' }, opcoes([{ valor: 'semanal', rotulo: 'Toda semana' }, { valor: 'data', rotulo: 'Uma data só' }]));
+    const tipo = h('select', { name: 'tipo', value: c?.data ? 'data' : 'semanal' }, opcoes([{ valor: 'semanal', rotulo: 'Toda semana' }, { valor: 'data', rotulo: 'Em um único dia' }]));
     const ajustar = () => {
       dia.hidden = tipo.value === 'data';
       quando.hidden = !dia.hidden;
@@ -33,15 +33,15 @@ export const cultos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
     tipo.addEventListener('change', ajustar);
     ajustar();
     abrirJanela({
-      titulo: c ? 'Editar culto' : 'Novo culto ou evento',
+      titulo: c ? 'Editar culto ou evento' : 'Novo culto ou evento',
       botao: 'Salvar',
       campos: [
         campo('Congregação', h('select', { name: 'congregacao_id', value: c?.congregacao_id ?? onde[0]?.valor ?? '' }, opcoes(onde))),
-        campo('Nome', h('input', { name: 'titulo', required: true, value: c?.titulo ?? '' })),
-        campo('Quando acontece', tipo), dia, quando,
+        campo('Nome do culto ou evento', h('input', { name: 'titulo', required: true, value: c?.titulo ?? '' })),
+        campo('Quando acontece?', tipo), dia, quando,
         campo('Horário', h('input', { name: 'hora', type: 'time', required: true, value: c?.hora.slice(0, 5) ?? '' })),
         campo('Descrição (opcional)', h('textarea', { name: 'descricao', rows: 3, value: c?.descricao ?? '' })),
-        marcacao('publico', 's', 'Mostrar no site público', c?.publico),
+        marcacao('publico', 's', 'Mostrar no site', c?.publico),
       ],
       async enviar(f) {
         const unico = texto(f, 'tipo') === 'data';
@@ -52,13 +52,13 @@ export const cultos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
         };
         if (c) alterou(await sb.from('cultos').update(registro).eq('id', c.id).select('id'));
         else dados(await sb.from('cultos').insert(registro));
-        await recarregar('Culto salvo.');
+        await recarregar('Salvo na agenda.');
       },
     });
   };
 
-  if (onde.length) topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, 'Novo culto'));
-  if (!lista.length) return alvo.replaceChildren(vazio('Nenhum culto na agenda', 'Cadastre os cultos semanais e os eventos com data.'));
+  if (onde.length) topo.replaceChildren(h('button', { type: 'button', class: 'botao', onclick: () => editar() }, 'Novo culto ou evento'));
+  if (!lista.length) return alvo.replaceChildren(vazio('A agenda está vazia', 'Toque em “Novo culto ou evento” para cadastrar os cultos da semana e os eventos com data.'));
 
   alvo.replaceChildren(h('ul', { class: 'grade' }, lista.map((c) =>
     h('li', { class: 'cartao' },
@@ -66,11 +66,11 @@ export const cultos: Desenhar = async ({ acesso, alvo, topo, recarregar }) => {
       h('h2', {}, c.titulo),
       h('p', { class: 'suave' }, c.congregacao_id ? nome.get(c.congregacao_id) ?? '' : 'Todas as congregações'),
       c.descricao && h('p', { class: 'corrido' }, c.descricao),
-      h('p', { class: 'etiquetas' }, selo(c.publico ? 'No site' : 'Só interno')),
+      h('p', { class: 'etiquetas' }, selo(c.publico ? 'Aparece no site' : 'Só na área restrita')),
       (c.congregacao_id || acesso.e_presbitero) && h('div', { class: 'acoes' },
         h('button', { type: 'button', class: 'mini', 'aria-label': `Editar ${c.titulo}`, onclick: () => editar(c) }, 'Editar'),
         acao('Apagar', async () => {
           alterou(await sb.from('cultos').delete().eq('id', c.id).select('id'));
-          await recarregar('Culto apagado.');
+          await recarregar('Apagado da agenda.');
         }, { classe: 'mini perigo', confirmar: `Apagar “${c.titulo}”?`, descricao: `Apagar ${c.titulo}` }))))));
 };

@@ -24,10 +24,10 @@ export function iniciarEntrada() {
   let fator = '';
 
   const TITULOS: Record<string, [string, string]> = {
-    entrar: ['Área restrita', 'Acesso para a liderança e os obreiros.'],
-    esqueci: ['Esqueci a senha', 'Enviaremos um link para criar outra senha.'],
-    'nova-senha': ['Criar senha', 'Escolha a senha que você vai usar para entrar.'],
-    codigo: ['Verificação', 'Segunda etapa: o código do aplicativo autenticador.'],
+    entrar: ['Que bom ter você aqui', 'Área restrita para a liderança e os obreiros.'],
+    esqueci: ['Esqueci minha senha', 'Vamos enviar um link para o seu e-mail para você criar outra.'],
+    'nova-senha': ['Crie sua senha', 'É a senha que você vai usar para entrar.'],
+    codigo: ['Só mais um passo', 'Digite o código que aparece no aplicativo do seu celular.'],
   };
 
   function mostrar(id: string, titulo = TITULOS[id]![0], apoio = TITULOS[id]![1]) {
@@ -35,6 +35,7 @@ export function iniciarEntrada() {
     el('titulo').textContent = titulo;
     el('apoio').textContent = apoio;
     retorno.textContent = '';
+    retorno.classList.remove('erro');
     const form = el<HTMLFormElement>(id);
     const campos = form.querySelector('fieldset')!;
     campos.disabled = false;
@@ -81,10 +82,11 @@ export function iniciarEntrada() {
     const novo = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Autenticador' });
     if (novo.error) throw novo.error;
     fator = novo.data.id;
-    el<HTMLImageElement>('qr').src = novo.data.totp.qr_code;
+    const qr = Object.assign(new Image(200, 200), { id: 'qr', alt: 'Código QR para o aplicativo de códigos', src: novo.data.totp.qr_code });
+    el('qr-caixa').replaceChildren(qr);
     el('chave-manual').textContent = novo.data.totp.secret;
     el('cadastro').hidden = false;
-    mostrar('codigo', 'Proteja sua conta', 'Sua função exige a verificação em 2 etapas. É só uma vez.');
+    mostrar('codigo', 'Proteja sua conta', 'Sua função pede uma segunda confirmação pelo celular. Você configura uma vez só.');
   }
 
   function aoEnviar(id: string, fazer: (dados: FormData) => Promise<void>) {
@@ -94,12 +96,19 @@ export function iniciarEntrada() {
       const preenchido = new FormData(form);
       const campos = form.querySelector('fieldset')!;
       campos.disabled = true;
-      retorno.textContent = 'Aguarde…';
+      const botao = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+      botao.setAttribute('aria-busy', 'true');
+      retorno.textContent = 'Um momento…';
+      retorno.classList.remove('erro');
       try {
         await fazer(preenchido);
       } catch (erro) {
         retorno.textContent = mensagem(erro);
+        retorno.classList.add('erro');
+        retorno.scrollIntoView({ block: 'nearest' });
         campos.disabled = false;
+      } finally {
+        botao.removeAttribute('aria-busy');
       }
     });
   }
@@ -116,14 +125,15 @@ export function iniciarEntrada() {
     const { error } = await sb.auth.resetPasswordForEmail(String(f.get('email')), { redirectTo: new URL(caminho('/painel/entrar/'), location.origin).href });
     if (error) throw error;
     // Mesma resposta exista ou não a conta, para não revelar quem tem cadastro.
-    retorno.textContent = 'Se este e-mail tiver cadastro, o link chega em alguns minutos. Confira também o spam.';
+    retorno.textContent = 'Se este e-mail tiver cadastro, o link chega em alguns minutos. Olhe também a caixa de spam (lixo eletrônico).';
     el<HTMLFormElement>('esqueci').querySelector('fieldset')!.disabled = false;
   });
 
   aoEnviar('nova-senha', async (f) => {
     const nova = String(f.get('nova'));
     if (nova !== String(f.get('repetida'))) {
-      retorno.textContent = 'As duas senhas estão diferentes.';
+      retorno.textContent = 'As duas senhas não são iguais. Digite de novo.';
+      retorno.classList.add('erro');
       el<HTMLFormElement>('nova-senha').querySelector('fieldset')!.disabled = false;
       return;
     }
@@ -141,6 +151,14 @@ export function iniciarEntrada() {
     await seguir();
   });
 
+  document.querySelectorAll<HTMLInputElement>('[data-mostrar-senha]').forEach((caixa) => {
+    const form = caixa.form!;
+    const senhas = [...form.querySelectorAll<HTMLInputElement>('input[type=password]')];
+    const aplicar = (ver: boolean) => senhas.forEach((c) => (c.type = ver ? 'text' : 'password'));
+    caixa.addEventListener('change', () => aplicar(caixa.checked));
+    form.addEventListener('reset', () => aplicar(false));
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.ir!)));
   document.querySelector('[data-cancelar]')?.addEventListener('click', async () => {
     sessionStorage.removeItem(PENDENTE);
@@ -149,9 +167,9 @@ export function iniciarEntrada() {
   });
 
   const recado = doLink.get('error_description')
-    ? 'Este link não vale mais. Peça um novo em “Esqueci a senha”.'
-    : motivo === 'expirada' ? 'Sua sessão venceu. Entre novamente.'
-    : motivo === 'saiu' ? 'Você saiu do painel.' : '';
+    ? 'Este link não vale mais. Toque em “Esqueci minha senha” para receber outro.'
+    : motivo === 'expirada' ? 'Por segurança, seu acesso terminou. Entre de novo.'
+    : motivo === 'saiu' ? 'Você saiu com segurança. Até logo!' : '';
   if (recado) {
     aviso.textContent = recado;
     aviso.hidden = false;
@@ -161,5 +179,7 @@ export function iniciarEntrada() {
   seguir().catch((erro) => {
     mostrar('entrar');
     retorno.textContent = mensagem(erro);
+    retorno.classList.add('erro');
+    retorno.scrollIntoView({ block: 'nearest' });
   });
 }
