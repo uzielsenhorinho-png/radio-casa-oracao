@@ -1,0 +1,78 @@
+/* Claridade — branco, azul-cobalto e amarelo-sol. Limpo, cara de sistema atual. */
+:root[data-tema='claridade'] {
+  color-scheme: light;
+  --cor-fundo: #ffffff;
+  --cor-fundo-alt: #f2f4fa;
+  --cor-superficie: #ffffff;
+  --cor-superficie-hover: #e9edf8;
+  --cor-texto: #232b40;
+  --cor-texto-suave: #4a546c;
+  --cor-titulo: #16244d;
+  --cor-acento: #2449b0;
+  --cor-link: #1f3f9c;
+  --cor-borda: #dfe2ec;
+  --cor-campo-borda: #6d7690;
+
+  --cor-marca: #2449b0;
+  --cor-marca-2: #1c3a91;
+  --cor-marca-texto: #ffffff;
+  --cor-marca-suave: #dfe6fb;
+  --cor-marca-destaque: #ffcd5c;
+  --cor-destaque-suave: #fff1d0;
+
+  --cor-botao: #2449b0;
+  --cor-botao-hover: #1a3785;
+  --cor-botao-texto: #ffffff;
+
+  --cor-desab-fundo: #e6e7ee;
+  --cor-desab-texto: #596076;
+
+  --ok-fundo: #e4f3e8;
+  --ok-texto: #1b5e37;
+  --erro-fundo: #fcebe7;
+  --erro-texto: #9f2b1e;
+  --alerta-fundo: #fff1d0;
+  --alerta-texto: #6b4700;
+  --alerta-borda: #b98a2e;
+
+  --porta-arco: #e0e6f8;
+  --porta-pedra: #adbbe6;
+  --porta-folha: #2449b0;
+  --porta-folha-2: #172f75;
+  --porta-luz: #ffcd5c;
+  --porta-macaneta: #ffcd5c;
+
+  --fonte-titulo: 'Sora', 'Segoe UI', sans-serif;
+  --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
+  --peso-titulo: 700;
+
+  --raio: 14px;
+  --raio-botao: 12px;
+  --sombra: 0 1px 2px rgba(22, 36, 77, .06), 0 8px 24px rgba(36, 73, 176, .08);
+}
+
+:root[data-tema='claridade'] h1,
+:root[data-tema='claridade'] h2 { letter-spacing: -.035em; }
+:root[data-tema='claridade'] h1 em,
+:root[data-tema='claridade'] h2 em { font-style: normal; }
+:root[data-tema='claridade'] h1 { font-size: clamp(36px, 4.6vw, 60px); }
+
+:root[data-tema='claridade'] .rodape { background: var(--cor-titulo); }
+
+:root[data-tema='claridade'] .cartao { border-width: 1px; }
+:root[data-tema='claridade'] .caixa-form h1 { font-size: 28px; }
+
+/*
+ * MODO NOTURNO: as cores vêm de vigilia.css; fontes e formatos continuam os de cima.
+ * Aqui só os ajustes em lugares onde o azul da marca precisa virar outra cor.
+ */
+:root[data-tema='claridade'][data-modo='escuro'] {
+  /* porta: folha cinza-ardósia com a luz laranja saindo de dentro */
+  --porta-arco: #2e2926;
+  --porta-pedra: #564c44;
+  --porta-folha: #564c44;
+  --porta-folha-2: #352e29;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 28px rgba(0, 0, 0, .28);
+}
+:root[data-tema='claridade'][data-modo='escuro'] .secao-alt { border-block: 1px solid var(--cor-borda); }
+:root[data-tema='claridade'][data-modo='escuro'] .rodape { background: var(--cor-fundo-alt); border-top: 1px solid var(--cor-borda); }

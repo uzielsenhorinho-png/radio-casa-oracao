@@ -1,0 +1,61 @@
+/* Vigília — quase preto, papel e laranja-brasa. Forte, noturno, voz de rádio. */
+/* Cores: valem para o tema Vigília e para o modo noturno da Claridade. */
+:root[data-tema='vigilia'],
+:root[data-tema='claridade'][data-modo='escuro'] {
+  color-scheme: dark;
+  --cor-fundo: #11100f;
+  --cor-fundo-alt: #191716;
+  --cor-superficie: #211e1c;
+  --cor-superficie-hover: #2c2825;
+  --cor-texto: #eee9e0;
+  --cor-texto-suave: #b8b0a5;
+  --cor-titulo: #f9f4e9;
+  --cor-acento: #ff944d;
+  --cor-link: #ffad75;
+  --cor-borda: #39332f;
+  --cor-campo-borda: #8b8278;
+  --cor-marca: #11100f;
+  --cor-marca-2: #211e1c;
+  --cor-marca-texto: #f9f4e9;
+  --cor-marca-suave: #c4bcb1;
+  --cor-marca-destaque: #ff944d;
+  --cor-destaque-suave: #35251a;
+  --cor-botao: #ff944d;
+  --cor-botao-hover: #ffad75;
+  --cor-botao-texto: #1d1007;
+  --cor-desab-fundo: #2f2b28;
+  --cor-desab-texto: #a49c92;
+  --ok-fundo: #172b1f;
+  --ok-texto: #95dcae;
+  --erro-fundo: #3b1c18;
+  --erro-texto: #ffb4a6;
+  --alerta-fundo: #352815;
+  --alerta-texto: #f6d58c;
+  --alerta-borda: #9c7630;
+  --porta-arco: #2a2522;
+  --porta-pedra: #46403a;
+  --porta-folha: #46403a;
+  --porta-folha-2: #312c28;
+  --porta-luz: #ff944d;
+  --porta-macaneta: #f9f4e9;
+}
+
+/* Fontes e formatos: só do tema Vigília. */
+:root[data-tema='vigilia'] {
+  --fonte-titulo: 'Bricolage Grotesque', 'Arial Narrow', sans-serif;
+  --fonte-corpo: 'Figtree', 'Segoe UI', sans-serif;
+  --peso-titulo: 800;
+  --raio: 6px;
+  --raio-botao: 4px;
+  --sombra: none;
+}
+
+:root[data-tema='vigilia'] h1,
+:root[data-tema='vigilia'] h2 { text-transform: uppercase; letter-spacing: -.02em; line-height: .96; }
+:root[data-tema='vigilia'] h1 em,
+:root[data-tema='vigilia'] h2 em { font-style: normal; font-weight: 800; }
+:root[data-tema='vigilia'] h1 { font-size: clamp(42px, 6.4vw, 88px); }
+:root[data-tema='vigilia'] .rodape { border-top: 4px solid var(--cor-acento); }
+
+:root[data-tema='vigilia'] .caixa-porta { background: var(--cor-fundo-alt); }
+:root[data-tema='vigilia'] .caixa-form h1 { font-size: 28px; }
